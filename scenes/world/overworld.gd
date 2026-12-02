@@ -1,6 +1,7 @@
 extends Node3D
 
 const Zone := preload("res://scenes/world/world_zone.gd")
+const DepartureIntro := preload("res://scenes/world/departure_intro.gd")
 const Ashhaven := preload("res://scenes/world/ashhaven_courtyard.tscn")
 const ROUTES := {&"ashhaven": "res://scenes/world/ashhaven_courtyard.tscn", &"basin": "res://scenes/world/dusk_basin.tscn"}
 const TITLES := {&"ashhaven": &"HM_COURTYARD", &"basin": &"HM_BASIN"}
@@ -8,10 +9,13 @@ const TITLES := {&"ashhaven": &"HM_COURTYARD", &"basin": &"HM_BASIN"}
 @onready var _areas: Node3D = $Areas
 @onready var _veil: ColorRect = $Transition/Veil
 @onready var _caption: Label = $Transition/Veil/Caption
+@onready var _intro: DepartureIntro = $Transition/DepartureIntro
 
 var current_zone: StringName = &"ashhaven"
 var zone: Zone
 var transitioning := false
+var departure_intro_seen := false
+var discovered_landmarks: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -20,6 +24,7 @@ func _ready() -> void:
 
 func _attach(scene: PackedScene, arrival: StringName, zoom: float) -> void:
 	zone = scene.instantiate() as Zone
+	zone.discovered_landmarks = discovered_landmarks
 	zone.set_entry(arrival)
 	zone.get_node("IsometricCamera").size = zoom
 	zone.travel_requested.connect(_transition_to, CONNECT_DEFERRED)
@@ -38,6 +43,12 @@ func _transition_to(next: StringName, arrival: StringName) -> void:
 	_veil.modulate.a = 0.0
 	_veil.show()
 	await create_tween().tween_property(_veil, "modulate:a", 1.0, 0.18).finished
+	var first_departure := current_zone == &"ashhaven" and next == &"basin" and not departure_intro_seen
+	if first_departure and load_error == OK:
+		_caption.hide()
+		_intro.play()
+		await _intro.dismissed
+		_caption.show()
 
 	if load_error == OK:
 		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -48,6 +59,8 @@ func _transition_to(next: StringName, arrival: StringName) -> void:
 			_areas.remove_child(zone)
 			zone.queue_free()
 			current_zone = next
+			if first_departure:
+				departure_intro_seen = true
 			_attach(scene, arrival, zoom)
 			zone.lock_travel(true)
 			for frame in range(90):

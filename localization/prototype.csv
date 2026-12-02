@@ -36,3 +36,9 @@ HM_ROAD_TO_ASHHAVEN,Ashhaven ←,← Пепельная пристань
 HM_ROAD_TO_BASIN,Dusk Basin →,Сумеречная низина →
 HM_LOADING_ZONE,Entering %s,Загрузка · %s
 HM_TRAVEL_FAILED,Unable to load the next area.,Не удалось загрузить следующую локацию.
+HM_INTRO_STORY,Beyond the breakwater Ashhaven's lights fall away. Ahead lies the Dusk Basin and roads no map remembers.,"За волноломом остаются огни Пепельной пристани. Впереди Сумеречная низина и дороги, которых нет на карте."
+HM_INTRO_CONTINUE,Continue,Продолжить
+HM_BASIN_DISCOVERIES,Landmarks found %d / %d,Найдено ориентиров %d из %d
+HM_LANDMARK_DISCOVERED,Discovered · %s,Обнаружено · %s
+HM_BASIN_STONE_NOTE,A worn spiral marks the old trail through the pines.,Стёртая спираль на камне указывает на старую тропу сквозь сосны.
+HM_BASIN_RUINS_NOTE,The old watch kept the basin road in sight from here.,Отсюда дозорные следили за дорогой через низину.

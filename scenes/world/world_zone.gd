@@ -11,6 +11,7 @@ const MAX_SNAP_DISTANCE := 0.85
 @onready var destination: MeshInstance3D = $Destination
 
 var travel_locked := false
+var discovered_landmarks: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:

@@ -111,6 +111,28 @@ theme_override_colors/font_color = Color(0.79, 0.84, 0.84, 1)
 theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
 theme_override_constants/outline_size = 6
 
+[node name="Progress" type="Label" parent="HUD/Site"]
+theme_override_colors/font_color = Color(0.82, 0.79, 0.61, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
+theme_override_constants/outline_size = 6
+
+[node name="Discovery" type="Label" parent="HUD"]
+visible = false
+offset_left = 25.0
+offset_top = 124.0
+offset_right = 445.0
+offset_bottom = 188.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.90, 0.83, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="DiscoveryTimer" type="Timer" parent="."]
+wait_time = 5.0
+one_shot = true
+
 [node name="Controls" type="Label" parent="HUD"]
 anchor_top = 1.0
 anchor_right = 1.0
