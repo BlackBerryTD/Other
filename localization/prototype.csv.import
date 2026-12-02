@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cxb0l7ms87g1c"
+
+[deps]
+
+files=["res://localization/prototype.en.translation", "res://localization/prototype.ru.translation"]
+
+source_file="res://localization/prototype.csv"
+dest_files=["res://localization/prototype.en.translation", "res://localization/prototype.ru.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

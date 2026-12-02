@@ -1,0 +1,29 @@
+keys,en,ru
+HM_COURTYARD,Ashhaven · Breakwater Courtyard,Пепельная пристань · Двор у волнолома
+HM_PREPARING,Preparing navigation…,Подготовка маршрутов…
+HM_READY,Choose a destination.,Укажите точку назначения.
+HM_MOVING,Moving to waypoint…,Идём к указанной точке…
+HM_BLOCKED,That point is out of reach.,До этой точки нельзя дойти.
+HM_CONTROLS,LMB Move / Select   ·   RMB Cancel   ·   Wheel Zoom   ·   G Grid   ·   T Sparring   ·   F Русский,ЛКМ Идти / Выбрать   ·   ПКМ Отмена   ·   Колесо Масштаб   ·   G Сетка   ·   T Поединок   ·   F English
+HM_ANCHOR,Ashhaven Anchor,Якорь Пепельной пристани
+HM_SUPPLIES,Supply crate,Ящик с припасами
+HM_LANTERN,Harbor lantern,Портовый фонарь
+HM_BATTLE_NO_SPACE,Choose an open spot for the duel.,Для поединка нужно открытое место.
+HM_BATTLE_HERO_TURN,Your turn,Ваш ход
+HM_BATTLE_ENEMY_TURN,The Breakwater Shade takes its turn,Ход Тени волнолома
+HM_BATTLE_SUMMARY,Round %d   ·   Hero %d/%d HP   ·   Shade %d/%d HP,Раунд %d   ·   Герой %d/%d ОЗ   ·   Тень %d/%d ОЗ
+HM_BATTLE_INITIATIVE,Initiative   ·   Hero %d   ·   Shade %d,Инициатива   ·   Герой %d   ·   Тень %d
+HM_BATTLE_RESOURCES,Steps left %d   ·   Action %s,Осталось шагов %d   ·   Действие %s
+HM_BATTLE_AVAILABLE,available,доступно
+HM_BATTLE_SPENT,spent,потрачено
+HM_BATTLE_CONTROLS,LMB Move / Attack   ·   R Guard   ·   Space End turn   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти / Атаковать   ·   R Защита   ·   Пробел Завершить ход   ·   Колесо Масштаб   ·   F English
+HM_BATTLE_ATTACK_BLOCKED,Move next to the Shade and use an available action.,Подойдите к Тени вплотную и используйте свободное действие.
+HM_BATTLE_MOVE_BLOCKED,Choose a highlighted green cell.,Выберите подсвеченную зелёную клетку.
+HM_BATTLE_GUARDED,You guard. The Shade attacks with disadvantage.,Вы встали в защиту. Тень атакует с помехой.
+HM_BATTLE_HERO_HIT,Hero hit · %d + %d vs AC %d · %d damage,Герой попал · %d + %d против КБ %d · %d урона
+HM_BATTLE_ENEMY_HIT,Shade hit · %d + %d vs AC %d · %d damage,Тень попала · %d + %d против КБ %d · %d урона
+HM_BATTLE_HERO_MISS,Hero missed · %d + %d vs AC %d,Герой промахнулся · %d + %d против КБ %d
+HM_BATTLE_ENEMY_MISS,Shade missed · %d + %d vs AC %d,Тень промахнулась · %d + %d против КБ %d
+HM_BATTLE_CRITICAL,Critical hit · double damage dice,Критическое попадание · двойные кости урона
+HM_BATTLE_WON,The Shade disperses. Press T for a rematch.,Тень рассеялась. Нажмите T для нового поединка.
+HM_BATTLE_LOST,You recover at your starting point. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.

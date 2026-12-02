@@ -1,0 +1,234 @@
+extends Node
+
+signal changed
+signal finished(won: bool)
+
+const Board := preload("res://scenes/combat/combat_board.gd")
+const Grid := preload("res://scenes/world/tactical_grid.gd")
+const Dice := preload("res://core/rules/dice_rules.gd")
+
+const MOVE_LIMIT := 6
+const HERO_MAX_HP := 20
+const ENEMY_MAX_HP := 15
+
+@onready var _enemy: Node3D = $BreakwaterShade
+@onready var enemy_target: Area3D = $BreakwaterShade/Target
+
+var active := false
+var player_turn := false
+var busy := false
+var action_available := false
+var movement_left := 0
+var hero_hp := HERO_MAX_HP
+var enemy_hp := ENEMY_MAX_HP
+var round_number := 0
+var hero_initiative := 0
+var enemy_initiative := 0
+var hero_cell := Board.INVALID
+var enemy_cell := Board.INVALID
+
+var _hero: CharacterBody3D
+var _entry_position := Vector3.ZERO
+var _board := Board.new()
+var _rng := RandomNumberGenerator.new()
+var _guarding := false
+var _hero_first := true
+var _paths: Dictionary = {}
+var _log: Array[Dictionary] = []
+
+
+func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) -> bool:
+	if active:
+		return false
+	_board.build(space, map)
+	var start := _board.closest_cell(hero.global_position)
+	if start == Board.INVALID:
+		return false
+
+	# Prefer a spawn four steps away on the same connected part of the courtyard.
+	var candidates := _board.reachable(start, Board.INVALID, 4)
+	var spawn := Board.INVALID
+	var distance := 1
+	for cell: Vector2i in candidates:
+		var path: Array = candidates[cell]
+		if path.size() > distance:
+			spawn = cell
+			distance = path.size()
+	if spawn == Board.INVALID:
+		return false
+
+	_hero = hero
+	_entry_position = hero.global_position
+	_hero.call(&"stop")
+	_hero.velocity = Vector3.ZERO
+	_hero.set_physics_process(false)
+	hero_cell = start
+	enemy_cell = spawn
+	_hero.global_position = Grid.cell_center(hero_cell)
+	_enemy.global_position = Grid.cell_center(enemy_cell)
+	_enemy.show()
+	hero_hp = HERO_MAX_HP
+	enemy_hp = ENEMY_MAX_HP
+	round_number = 1
+	_guarding = false
+	_log.clear()
+	hero_initiative = Dice.d20(_rng) + Dice.modifier(14)
+	enemy_initiative = Dice.d20(_rng) + Dice.modifier(12)
+	_hero_first = hero_initiative >= enemy_initiative
+	active = true
+	_start_turn(_hero_first)
+	return true
+
+
+func move_to(cell: Vector2i) -> void:
+	if not can_command() or not _paths.has(cell) or cell == hero_cell:
+		return
+	var path: Array = _paths[cell]
+	movement_left -= path.size()
+	hero_cell = cell
+	await _animate_path(_hero, path)
+	_refresh_paths()
+	changed.emit()
+
+
+func attack() -> bool:
+	if not can_command() or not action_available or not _board.adjacent(hero_cell, enemy_cell):
+		return false
+	action_available = false
+	_strike(true)
+	return true
+
+
+func guard() -> void:
+	if not can_command() or not action_available:
+		return
+	action_available = false
+	_guarding = true
+	_record(&"HM_BATTLE_GUARDED")
+	changed.emit()
+
+
+func end_turn() -> void:
+	if can_command():
+		_next_turn()
+
+
+func can_command() -> bool:
+	return active and player_turn and not busy
+
+
+func reachable_cells() -> Array:
+	return _paths.keys() if can_command() else []
+
+
+func can_attack() -> bool:
+	return can_command() and action_available and _board.adjacent(hero_cell, enemy_cell)
+
+
+func log_text() -> String:
+	var lines := PackedStringArray()
+	for entry in _log:
+		var line := tr(entry.key)
+		var values: Array = entry.values
+		lines.append(line if values.is_empty() else line % values)
+	return "\n".join(lines)
+
+
+func _start_turn(for_player: bool) -> void:
+	player_turn = for_player
+	if player_turn:
+		_guarding = false
+		action_available = true
+		movement_left = MOVE_LIMIT
+		_refresh_paths()
+		changed.emit()
+	else:
+		action_available = false
+		movement_left = 0
+		_paths.clear()
+		changed.emit()
+		_enemy_turn()
+
+
+func _next_turn() -> void:
+	var next_is_player := not player_turn
+	if next_is_player == _hero_first:
+		round_number += 1
+	_start_turn(next_is_player)
+
+
+func _enemy_turn() -> void:
+	# Leave the opponent's turn on screen long enough to read even at melee range.
+	await get_tree().create_timer(0.35).timeout
+	if not _board.adjacent(enemy_cell, hero_cell):
+		var path := _board.approach(enemy_cell, hero_cell).slice(0, MOVE_LIMIT)
+		if not path.is_empty():
+			enemy_cell = path[-1]
+			await _animate_path(_enemy, path)
+	if _board.adjacent(enemy_cell, hero_cell):
+		_strike(false)
+	if active:
+		await get_tree().create_timer(0.45).timeout
+		_next_turn()
+
+
+func _animate_path(actor: Node3D, path: Array) -> void:
+	busy = true
+	changed.emit()
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	for cell: Vector2i in path:
+		tween.tween_property(actor, "global_position", Grid.cell_center(cell), 0.13)
+	await tween.finished
+	busy = false
+
+
+func _refresh_paths() -> void:
+	_paths = _board.reachable(hero_cell, enemy_cell, movement_left)
+	_paths.erase(hero_cell)
+
+
+func _strike(by_hero: bool) -> void:
+	var disadvantage := not by_hero and _guarding
+	var raw := Dice.d20(_rng, Dice.Mode.DISADVANTAGE if disadvantage else Dice.Mode.NORMAL)
+	var bonus := Dice.modifier(16) + Dice.proficiency(1) if by_hero else 3
+	var armor := 12 if by_hero else 14
+	if Dice.attack_hits(raw, bonus, armor):
+		var critical := raw == 20
+		var damage := Dice.roll_damage(_rng, 1, 8 if by_hero else 6, 3 if by_hero else 1, critical)
+		if by_hero:
+			enemy_hp = maxi(0, enemy_hp - damage)
+		else:
+			hero_hp = maxi(0, hero_hp - damage)
+		var strike_key := &"HM_BATTLE_HERO_HIT" if by_hero else &"HM_BATTLE_ENEMY_HIT"
+		_record(strike_key, [raw, bonus, armor, damage])
+		if critical:
+			_record(&"HM_BATTLE_CRITICAL")
+	else:
+		var miss_key := &"HM_BATTLE_HERO_MISS" if by_hero else &"HM_BATTLE_ENEMY_MISS"
+		_record(miss_key, [raw, bonus, armor])
+
+	if enemy_hp == 0 or hero_hp == 0:
+		_finish(enemy_hp == 0)
+	else:
+		changed.emit()
+
+
+func _record(key: StringName, values: Array = []) -> void:
+	_log.append({"key": key, "values": values})
+	if _log.size() > 3:
+		_log.pop_front()
+
+
+func _finish(won: bool) -> void:
+	active = false
+	busy = false
+	action_available = false
+	movement_left = 0
+	_paths.clear()
+	_enemy.hide()
+	if not won:
+		_hero.global_position = _entry_position
+	_hero.set_physics_process(true)
+	finished.emit(won)
+	changed.emit()
+
