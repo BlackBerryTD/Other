@@ -27,3 +27,12 @@ HM_BATTLE_ENEMY_MISS,Shade missed · %d + %d vs AC %d,Тень промахну�
 HM_BATTLE_CRITICAL,Critical hit · double damage dice,Критическое попадание · двойные кости урона
 HM_BATTLE_WON,The Shade disperses. Press T for a rematch.,Тень рассеялась. Нажмите T для нового поединка.
 HM_BATTLE_LOST,You recover at your starting point. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.
+HM_BASIN,The Dusk Basin,Сумеречная низина
+HM_BASIN_READY,Explore the trails beyond Ashhaven.,Исследуйте тропы за Пепельной пристанью.
+HM_BASIN_CONTROLS,LMB Walk   ·   RMB Cancel   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти   ·   ПКМ Отмена   ·   Колесо Масштаб   ·   F English
+HM_BASIN_STONE,The Waystone,Путевой камень
+HM_BASIN_RUINS,Old Watch Ruins,Руины старой заставы
+HM_ROAD_TO_ASHHAVEN,Ashhaven ←,← Пепельная пристань
+HM_ROAD_TO_BASIN,Dusk Basin →,Сумеречная низина →
+HM_LOADING_ZONE,Entering %s,Загрузка · %s
+HM_TRAVEL_FAILED,Unable to load the next area.,Не удалось загрузить следующую локацию.

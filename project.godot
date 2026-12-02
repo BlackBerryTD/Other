@@ -1,11 +1,11 @@
-; The Hollow Meridian - standalone entry point for the tactical combat prototype.
+; The Hollow Meridian - open world prototype.
 config_version=5
 
 [application]
 
-config/name="The Hollow Meridian - Tactical Combat Prototype"
-config/version="0.0.3"
-run/main_scene="res://scenes/world/ashhaven_courtyard.tscn"
+config/name="The Hollow Meridian"
+config/version="0.0.4"
+run/main_scene="res://scenes/world/overworld.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]

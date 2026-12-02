@@ -1,10 +1,12 @@
-[gd_scene load_steps=77 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/ashhaven_courtyard.gd" id="1_world"]
-[ext_resource type="Script" path="res://scenes/characters/prototype_wanderer.gd" id="2_actor"]
+[ext_resource type="PackedScene" path="res://scenes/characters/prototype_wanderer.tscn" id="2_actor"]
 [ext_resource type="Script" path="res://scenes/camera/isometric_camera.gd" id="3_camera"]
 [ext_resource type="Script" path="res://scenes/world/tactical_grid.gd" id="4_grid"]
 [ext_resource type="PackedScene" path="res://scenes/combat/courtyard_encounter.tscn" id="5_combat"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="6_passage"]
 
 [sub_resource type="StandardMaterial3D" id="slate"]
 albedo_color = Color(0.24, 0.27, 0.29, 1)
@@ -44,14 +46,6 @@ roughness = 0.94
 
 [sub_resource type="StandardMaterial3D" id="jewel"]
 albedo_color = Color(0.31, 0.69, 0.63, 1)
-roughness = 0.94
-
-[sub_resource type="StandardMaterial3D" id="cloth"]
-albedo_color = Color(0.5, 0.22, 0.14, 1)
-roughness = 0.94
-
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.57, 0.44, 0.32, 1)
 roughness = 0.94
 
 [sub_resource type="StandardMaterial3D" id="leather"]
@@ -142,11 +136,11 @@ material = SubResource("wall")
 size = Vector3(22, 1.35, 0.65)
 
 [sub_resource type="BoxShape3D" id="shape_BreakwaterEast"]
-size = Vector3(0.6, 0.95, 17.1)
+size = Vector3(0.6, 0.95, 12.9)
 
 [sub_resource type="BoxMesh" id="mesh_BreakwaterEastBody"]
 material = SubResource("wall")
-size = Vector3(0.6, 0.95, 17.1)
+size = Vector3(0.6, 0.95, 12.9)
 
 [sub_resource type="BoxShape3D" id="shape_BreakwaterSouth"]
 size = Vector3(22, 0.82, 0.6)
@@ -165,7 +159,7 @@ size = Vector3(22, 0.14, 0.8)
 
 [sub_resource type="BoxMesh" id="mesh_CapEast"]
 material = SubResource("crown")
-size = Vector3(0.75, 0.14, 17.1)
+size = Vector3(0.75, 0.14, 12.9)
 
 [sub_resource type="BoxMesh" id="mesh_CapSouth"]
 material = SubResource("crown")
@@ -265,42 +259,12 @@ size = Vector3(2.7, 0.68, 0.85)
 material = SubResource("crown")
 size = Vector3(2.7, 0.68, 0.85)
 
-[sub_resource type="CapsuleShape3D" id="wanderer_shape"]
-radius = 0.30
-height = 1.54
+[sub_resource type="BoxShape3D" id="causeway_shape"]
+size = Vector3(5.8, 0.45, 3.3)
 
-[sub_resource type="CapsuleMesh" id="head"]
-material = SubResource("skin")
-radius = 0.195
-height = 0.39
-radial_segments = 9
-rings = 3
-
-[sub_resource type="CapsuleMesh" id="body"]
-material = SubResource("cloth")
-radius = 0.32
-height = 0.91
-radial_segments = 9
-rings = 3
-
-[sub_resource type="CapsuleMesh" id="boots"]
-material = SubResource("leather")
-radius = 0.12
-height = 0.36
-radial_segments = 9
-rings = 3
-
-[sub_resource type="BoxMesh" id="mesh_Pack"]
-material = SubResource("leather")
-size = Vector3(0.4, 0.55, 0.24)
-
-[sub_resource type="BoxMesh" id="mesh_Collar"]
-material = SubResource("copper")
-size = Vector3(0.39, 0.12, 0.33)
-
-[sub_resource type="BoxMesh" id="mesh_Satchel"]
-material = SubResource("leather")
-size = Vector3(0.24, 0.27, 0.25)
+[sub_resource type="BoxMesh" id="causeway_mesh"]
+material = SubResource("slate")
+size = Vector3(5.8, 0.45, 3.3)
 
 [node name="AshhavenCourtyard" type="Node3D"]
 script = ExtResource("1_world")
@@ -550,7 +514,7 @@ position = Vector3(0, 0, 0)
 mesh = SubResource("mesh_BreakwaterNorthBody")
 
 [node name="BreakwaterEast" type="StaticBody3D" parent="NavigationRegion"]
-position = Vector3(11.55, 0.475, 0)
+position = Vector3(11.55, 0.475, -2.1)
 collision_layer = 1
 collision_mask = 0
 
@@ -582,7 +546,7 @@ position = Vector3(0, 1.4, -8.56)
 mesh = SubResource("mesh_CapNorth")
 
 [node name="CapEast" type="MeshInstance3D" parent="NavigationRegion"]
-position = Vector3(11.55, 1, 0)
+position = Vector3(11.55, 1, -2.1)
 mesh = SubResource("mesh_CapEast")
 
 [node name="CapSouth" type="MeshInstance3D" parent="NavigationRegion"]
@@ -752,54 +716,8 @@ shape = SubResource("shape_StoneBench")
 position = Vector3(0, 0, 0)
 mesh = SubResource("mesh_StoneBenchBody")
 
-[node name="Wanderer" type="CharacterBody3D" parent="."]
+[node name="Wanderer" parent="." instance=ExtResource("2_actor")]
 position = Vector3(-7.35, 0.02, 2.5)
-collision_layer = 4
-collision_mask = 3
-floor_snap_length = 0.25
-script = ExtResource("2_actor")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Wanderer"]
-position = Vector3(0, 0.77, 0)
-shape = SubResource("wanderer_shape")
-
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="Wanderer"]
-path_desired_distance = 0.22
-target_desired_distance = 0.20
-
-[node name="Visuals" type="Node3D" parent="Wanderer"]
-
-
-[node name="Torso" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(0, 1.02, 0)
-mesh = SubResource("body")
-
-[node name="Head" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(0, 1.54, -0.055)
-mesh = SubResource("head")
-
-[node name="LeftBoot" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(-0.13, 0.21, 0)
-mesh = SubResource("boots")
-
-[node name="RightBoot" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(0.13, 0.21, -0.06)
-mesh = SubResource("boots")
-
-[node name="Pack" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(0.14, 1.02, 0.27)
-rotation = Vector3(0, 0, 0.24)
-mesh = SubResource("mesh_Pack")
-
-[node name="Collar" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(-0.03, 1.35, 0)
-rotation = Vector3(0, 0, 0.13)
-mesh = SubResource("mesh_Collar")
-
-[node name="Satchel" type="MeshInstance3D" parent="Wanderer/Visuals"]
-position = Vector3(-0.33, 0.81, 0.065)
-rotation = Vector3(0, 0, -0.27)
-mesh = SubResource("mesh_Satchel")
 
 [node name="IsometricCamera" type="Camera3D" parent="." node_paths=PackedStringArray("follow_target")]
 current = true
@@ -871,3 +789,24 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.89, 0.80, 1)
 theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
 theme_override_constants/outline_size = 7
+
+[node name="Causeway" type="StaticBody3D" parent="NavigationRegion" groups=["prototype_ground"]]
+position = Vector3(14.55, -0.225, 6.35)
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion/Causeway"]
+shape = SubResource("causeway_shape")
+
+[node name="Stonework" type="MeshInstance3D" parent="NavigationRegion/Causeway"]
+mesh = SubResource("causeway_mesh")
+
+[node name="ToBasin" parent="." instance=ExtResource("6_passage")]
+position = Vector3(12.1, 0, 6.35)
+destination = &"basin"
+arrival = &"FromAshhaven"
+sign_key = &"HM_ROAD_TO_BASIN"
+
+[node name="Entries" type="Node3D" parent="."]
+
+[node name="FromBasin" type="Marker3D" parent="Entries"]
+position = Vector3(9.55, 0.025, 6.35)

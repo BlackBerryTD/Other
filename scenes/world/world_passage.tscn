@@ -1,0 +1,56 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/world_passage.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="passage_shape"]
+size = Vector3(1.7, 2.8, 3.1)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.25, 0.30, 0.29, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="copper"]
+albedo_color = Color(0.47, 0.31, 0.18, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="post"]
+material = SubResource("stone")
+size = Vector3(0.56, 1.48, 0.62)
+
+[sub_resource type="BoxMesh" id="cap"]
+material = SubResource("copper")
+size = Vector3(0.69, 0.14, 0.74)
+
+[node name="Passage" type="Area3D"]
+collision_layer = 8
+collision_mask = 4
+monitorable = false
+script = ExtResource("1")
+
+[node name="Trigger" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.3, 0)
+shape = SubResource("passage_shape")
+
+[node name="NorthPost" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.74, -1.87)
+mesh = SubResource("post")
+
+[node name="SouthPost" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.74, 1.87)
+mesh = SubResource("post")
+
+[node name="NorthCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.54, -1.87)
+mesh = SubResource("cap")
+
+[node name="SouthCap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.54, 1.87)
+mesh = SubResource("cap")
+
+[node name="Sign" type="Label3D" parent="."]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+pixel_size = 0.009
+font_size = 35
+outline_size = 9
+modulate = Color(0.92, 0.79, 0.57, 1)

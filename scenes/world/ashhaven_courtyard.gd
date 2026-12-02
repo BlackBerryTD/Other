@@ -1,16 +1,10 @@
-extends Node3D
+extends "res://scenes/world/world_zone.gd"
 
-const PICK_MASK := 3
-const MAX_SNAP_DISTANCE := 0.85
 const Grid := preload("res://scenes/world/tactical_grid.gd")
 const Encounter := preload("res://scenes/combat/courtyard_encounter.gd")
 
-@onready var camera: Camera3D = $IsometricCamera
-@onready var region: NavigationRegion3D = $NavigationRegion
-@onready var wanderer: CharacterBody3D = $Wanderer
 @onready var grid: Grid = $TacticalGrid
 @onready var combat: Encounter = $Combat
-@onready var destination: MeshInstance3D = $Destination
 @onready var title_label: Label = $HUD/Site/Title
 @onready var status_label: Label = $HUD/Site/Status
 @onready var help_label: Label = $HUD/Controls
@@ -25,11 +19,11 @@ var _status: StringName = &"HM_PREPARING"
 var _requested_combat := false
 
 func _ready() -> void:
+	super._ready()
 	_refresh_text()
 	wanderer.connect(&"arrived", _on_arrived)
 	combat.changed.connect(_on_combat_changed)
 	combat.finished.connect(_on_combat_finished)
-	region.bake_navigation_mesh(false)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -67,6 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				combat.end_turn()
 
 func _physics_process(_delta: float) -> void:
+	if travel_locked:
+		_requested_pick = false
+		_requested_combat = false
+		return
 	if _status == &"HM_PREPARING" and _navigation_ready():
 		_set_status(&"HM_READY")
 
@@ -93,13 +91,8 @@ func _physics_process(_delta: float) -> void:
 		_requested_pick = false
 		_handle_pick(_pick(_pick_position))
 
-func _pick(screen_position: Vector2, pick_enemy: bool = false) -> Dictionary:
-	var origin := camera.project_ray_origin(screen_position)
-	var end := origin + camera.project_ray_normal(screen_position) * 100.0
-	var mask := PICK_MASK | 16 if pick_enemy else PICK_MASK
-	var query := PhysicsRayQueryParameters3D.create(origin, end, mask)
-	query.collide_with_areas = pick_enemy
-	return get_world_3d().direct_space_state.intersect_ray(query)
+func _can_travel() -> bool:
+	return super._can_travel() and not combat.active
 
 
 func _handle_combat_pick(hit: Dictionary) -> void:
@@ -142,34 +135,17 @@ func _handle_pick(hit: Dictionary) -> void:
 	_set_selected(body)
 	if body != null:
 		return
-	if hit.is_empty() or not (hit.collider as CollisionObject3D).is_in_group(&"prototype_ground"):
-		_set_status(&"HM_BLOCKED")
-		return
-	if not _navigation_ready():
-		return
-
-	var map := region.get_navigation_map()
-	var clicked: Vector3 = hit.position
-	var goal := NavigationServer3D.map_get_closest_point(map, clicked)
-	var route := NavigationServer3D.map_get_path(map, wanderer.global_position, goal, true)
-	if goal.distance_to(clicked) > MAX_SNAP_DISTANCE or route.is_empty() or route[-1].distance_to(goal) > MAX_SNAP_DISTANCE:
-		_set_status(&"HM_BLOCKED")
-		return
-	wanderer.call(&"move_to", goal)
-	destination.global_position = Vector3(goal.x, clicked.y + 0.045, goal.z)
-	destination.show()
-	_set_status(&"HM_MOVING")
+	var collider := hit.get("collider") as Node3D
+	var moved := false
+	if collider is Passage:
+		moved = _walk_to(collider.global_position)
+	elif collider != null and collider.is_in_group(&"prototype_ground"):
+		moved = _walk_to(hit.position)
+	_set_status(&"HM_MOVING" if moved else &"HM_BLOCKED")
 
 func _on_arrived() -> void:
 	destination.hide()
 	_set_status(&"HM_READY")
-
-func _navigation_ready() -> bool:
-	var map := region.get_navigation_map()
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
-		return false
-	# The map can synchronize once before the baked region reaches the server.
-	return NavigationServer3D.map_get_closest_point_owner(map, wanderer.global_position) == region.get_rid()
 
 func _set_hovered(body: StaticBody3D) -> void:
 	if _hovered == body:
