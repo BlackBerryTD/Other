@@ -25,6 +25,8 @@ void fragment() {
 	if (screen_noise(FRAGCOORD.xy) < footprint * in_front) {
 		discard;
 	}
-	ALBEDO = COLOR.rgb;
+	float freckles = fract(sin(dot(floor(world_position * 29.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+	float grain = 0.76 + 0.24 * screen_noise(world_position.xz * 19.0 + world_position.y * 8.0);
+	ALBEDO = COLOR.rgb * mix(1.0, grain + 0.20 * freckles, UV.x * 0.62);
 	ROUGHNESS = 0.91;
 }

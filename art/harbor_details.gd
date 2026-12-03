@@ -2,6 +2,7 @@ extends Node3D
 
 const Shape := preload("res://art/geometry.gd")
 const Wood := preload("res://art/saltwood.gdshader")
+const Craft := preload("res://art/crafted_mesh.gd")
 
 var _iron := Shape.material(Color("#302a26"), 0.60, 0.62)
 var _bronze := Shape.material(Color("#825743"), 0.55, 0.55)
@@ -33,12 +34,35 @@ func _storehouse() -> void:
 	var corner := Vector3(-9.45, 0, -9.74)
 	Shape.box(self, corner + Vector3(0, -0.5, -0.25), Vector3(5.1, 0.99, 2.98), _stone)
 	Shape.box(self, corner + Vector3(0, 1.52, -0.24), Vector3(4.6, 3.04, 2.55), _stone)
-	Shape.box(self, corner + Vector3(0, 3.13, -0.24), Vector3(4.85, 0.23, 2.9), _stone)
-	Shape.box(self, corner + Vector3(0.42, 1.02, 1.06), Vector3(1.02, 2.04, 0.16), _wood)
+	_roof_storehouse(corner)
+	Shape.box(self, corner + Vector3(0.42, 0.97, 1.075), Vector3(1.02, 1.96, 0.16), _wood)
 	for side: float in [-1.0, 1.0]:
-		Shape.box(self, corner + Vector3(0.42 + side * 0.59, 1.10, 1.16), Vector3(0.22, 2.2, 0.23), _stone)
-	Shape.box(self, corner + Vector3(0.42, 2.22, 1.16), Vector3(1.4, 0.24, 0.26), _stone)
-	Shape.ring(self, corner + Vector3(0.70, 1.06, 1.18), 0.095, 0.035, _bronze, Vector3(PI / 2.0, 0, 0))
+		Shape.box(self, corner + Vector3(0.42 + side * 0.59, 0.91, 1.18), Vector3(0.24, 1.82, 0.23), _stone)
+		Shape.box(self, corner + Vector3(0.42 + side * 0.59, 0.11, 1.19), Vector3(0.32, 0.19, 0.31), _stone)
+	for height: float in [0.64, 1.51]:
+		Shape.box(self, corner + Vector3(0.22, height, 1.18), Vector3(0.55, 0.078, 0.042), _iron)
+	var arch := Craft.surface()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 639
+	for piece in range(9):
+		var angle := (piece + 0.5) * PI / 9.0
+		var point := corner + Vector3(0.42 + cos(angle) * 0.62, 1.81 + sin(angle) * 0.61, 1.19)
+		Craft.block(arch, point, Vector3(0.29, 0.215, 0.24), 0.044, Basis(Vector3(0, 0, 1), angle - PI / 2.0), rng)
+	arch.generate_normals()
+	Shape.mesh(self, arch.commit(), _stone, Vector3.ZERO)
+	Shape.ring(self, corner + Vector3(0.70, 1.05, 1.21), 0.092, 0.031, _bronze, Vector3(PI / 2.0, 0, 0))
+	Shape.box(self, corner + Vector3(0.42, 0.13, 1.30), Vector3(1.51, 0.24, 0.42), _stone)
+	Shape.box(self, corner + Vector3(1.74, 1.40, 1.07), Vector3(0.51, 0.60, 0.13), _wood)
+	Shape.box(self, corner + Vector3(1.74, 1.40, 1.17), Vector3(0.37, 0.43, 0.04), _glass)
+	for slat: float in [-0.12, 0.0, 0.12]:
+		Shape.box(self, corner + Vector3(1.74 + slat, 1.40, 1.20), Vector3(0.041, 0.52, 0.054), _iron)
+	Shape.box(self, corner + Vector3(1.74, 1.09, 1.18), Vector3(0.62, 0.10, 0.30), _stone)
+	for x: float in [-2.15, -0.21]:
+		var sill := corner + Vector3(x, 1.64, 1.82)
+		Shape.rod(self, sill, sill + Vector3(0, 0.53, -0.78), 0.061, _wood)
+		Shape.rod(self, sill, corner + Vector3(x, 0.08, 1.82), 0.048, _wood)
+		for rope_wrap in range(3):
+			Shape.ring(self, sill + Vector3.UP * rope_wrap * 0.047, 0.077, 0.021, _rope, Vector3(0.18, 0, 0))
 
 	_cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var fabric := SurfaceTool.new()
@@ -56,6 +80,25 @@ func _storehouse() -> void:
 	fabric.generate_normals()
 	Shape.mesh(self, fabric.commit(), _cloth, Vector3.ZERO)
 	_lamp(corner + Vector3(1.63, 2.35, 1.35))
+
+
+func _roof_storehouse(corner: Vector3) -> void:
+	var slate := Shape.material(Color("#434744"))
+	var ridge := Shape.material(Color("#5b5850"))
+	Shape.box(self, corner + Vector3(0, 2.93, -0.24), Vector3(4.84, 0.19, 2.83), _stone)
+	for side: float in [-1, 1]:
+		var roof := Shape.box(self, corner + Vector3(0, 3.20, -0.24 + side * 0.70),
+			Vector3(4.88, 0.17, 1.52), slate)
+		roof.rotation.x = side * 0.33
+		for row in range(5):
+			var z := -0.61 + row * 0.27
+			Shape.box(roof, Vector3(0, 0.102, z), Vector3(4.89, 0.043, 0.048), ridge)
+		for seam in range(7):
+			var x := -2.04 + seam * 0.68
+			Shape.box(roof, Vector3(x, 0.108, 0), Vector3(0.031, 0.043, 1.52), ridge)
+	Shape.cylinder(self, corner + Vector3(0, 3.48, -0.24), 0.13, 0.13, 5.0, ridge, 8).rotation.z = PI / 2.0
+	Shape.box(self, corner + Vector3(-1.48, 3.50, -0.58), Vector3(0.45, 0.96, 0.51), _stone)
+	Shape.box(self, corner + Vector3(-1.48, 4.00, -0.58), Vector3(0.59, 0.11, 0.63), ridge)
 
 
 func _quay_fittings() -> void:
