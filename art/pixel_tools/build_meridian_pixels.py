@@ -261,9 +261,9 @@ def gear(s,kit,h,waist,shoulder,wide,knee):
                     color=trim if (abs(x)==width-1 or z==end+1) else dark if abs(x)==width or x%4==0 else cloth
                 else:
                     color=dark if abs(x)>width-2 else (trim if x==0 and kit=='Cleric' else cloth)
+                for depth in range(2,y):
+                    s.dot('torso',x,depth,z,dark)
                 s.dot('torso',x,y,z,color)
-                if abs(x)<width:
-                    s.dot('torso',x,y-1,z,dark)
     if kit=='Wizard':
         for z in range(waist+1,shoulder):
             for side in (-1,1):
