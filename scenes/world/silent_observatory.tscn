@@ -7,6 +7,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/world/exploration_hud.tscn" id="6"]
 
+[ext_resource type="Shader" path="res://art/weathered_surface.gdshader" id="stone_shader"]
+[ext_resource type="Script" path="res://art/observatory_details.gd" id="observatory_art"]
+
 [sub_resource type="NavigationMesh" id="nav"]
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 3
@@ -18,9 +21,9 @@ agent_max_climb = 0.2
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
-background_color = Color(0.086, 0.091, 0.135, 1)
+background_color = Color(0.048, 0.049, 0.071, 1)
 ambient_light_source = 3
-ambient_light_color = Color(0.57, 0.62, 0.79, 1)
+ambient_light_color = Color(0.70, 0.68, 0.80, 1)
 ambient_light_energy = 0.78
 
 [sub_resource type="StandardMaterial3D" id="destination"]
@@ -34,13 +37,19 @@ outer_radius = 0.36
 rings = 20
 ring_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="slate"]
-albedo_color = Color(0.23, 0.24, 0.32, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="slate"]
+shader = ExtResource("stone_shader")
+shader_parameter/tone = Color(0.30, 0.285, 0.35, 1)
+shader_parameter/courses = Vector2(1.13, 0.80)
+shader_parameter/dampness = 0.32
+shader_parameter/moss = 0.12
 
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.32, 0.34, 0.43, 1)
-roughness = 0.94
+[sub_resource type="ShaderMaterial" id="stone"]
+shader = ExtResource("stone_shader")
+shader_parameter/tone = Color(0.37, 0.355, 0.405, 1)
+shader_parameter/courses = Vector2(0.98, 0.43)
+shader_parameter/dampness = 0.29
+shader_parameter/moss = 0.2
 
 [sub_resource type="StandardMaterial3D" id="brass"]
 albedo_color = Color(0.67, 0.47, 0.24, 1)
@@ -115,8 +124,8 @@ environment = SubResource("env")
 
 [node name="Moonlight" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-62, -35, 0)
-light_color = Color(0.73, 0.84, 1, 1)
-light_energy = 1.05
+light_color = Color(0.75, 0.82, 0.96, 1)
+light_energy = 0.87
 shadow_enabled = true
 
 [node name="NavigationRegion" type="NavigationRegion3D" parent="."]
@@ -379,8 +388,8 @@ mesh = SubResource("core")
 [node name="LampLight1" type="OmniLight3D" parent="NavigationRegion"]
 position = Vector3(6.6, 1.22, -3.7)
 light_color = Color(0.42, 0.72, 0.86, 1)
-light_energy = 1.65
-omni_range = 5.2
+light_energy = 2.5
+omni_range = 6.5
 
 [node name="Lamp2" type="StaticBody3D" parent="NavigationRegion"]
 position = Vector3(6.6, 0.47, 3.7)
@@ -401,8 +410,11 @@ mesh = SubResource("core")
 [node name="LampLight2" type="OmniLight3D" parent="NavigationRegion"]
 position = Vector3(6.6, 1.22, 3.7)
 light_color = Color(0.42, 0.72, 0.86, 1)
-light_energy = 1.65
-omni_range = 5.2
+light_energy = 2.5
+omni_range = 6.5
+
+[node name="ObservatoryDetails" type="Node3D" parent="."]
+script = ExtResource("observatory_art")
 
 [node name="Wanderer" parent="." instance=ExtResource("3")]
 position = Vector3(-6, 0.025, 0)

@@ -63,21 +63,29 @@ func show_combat(reachable: Array, hero: Vector2i, enemy: Vector2i, in_range: bo
 	clear_combat()
 	_cell_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _cell_material)
 	for cell: Vector2i in reachable:
-		_add_tile(cell, Color(0.25, 0.68, 0.47, 0.30))
-	_add_tile(hero, Color(0.24, 0.55, 0.84, 0.42))
-	var target_color := Color(0.96, 0.32, 0.14, 0.66) if in_range else Color(0.75, 0.22, 0.25, 0.42)
+		_add_tile(cell, Color(0.42, 0.69, 0.40, 0.59))
+	_add_tile(hero, Color(0.50, 0.76, 0.47, 0.85))
+	var target_color := Color(0.96, 0.32, 0.14, 0.66) if in_range else Color(0.83, 0.30, 0.25, 0.68)
 	_add_tile(enemy, target_color)
 	_cell_mesh.surface_end()
 
 
 func _add_tile(cell: Vector2i, color: Color) -> void:
 	var center := cell_center(cell) + Vector3.UP * 0.015
-	var half := CELL_SIZE * 0.44
-	var nw := center + Vector3(-half, 0, -half)
-	var ne := center + Vector3(half, 0, -half)
-	var sw := center + Vector3(-half, 0, half)
-	var se := center + Vector3(half, 0, half)
+	var half := CELL_SIZE * 0.46
+	var inside := half - 0.032
+	_add_quad(center, -inside, -inside, inside, inside, Color(color, color.a * 0.24))
+	_add_quad(center, -half, -half, half, -inside, color)
+	_add_quad(center, -half, inside, half, half, color)
+	_add_quad(center, -half, -inside, -inside, inside, color)
+	_add_quad(center, inside, -inside, half, inside, color)
+
+
+func _add_quad(center: Vector3, west: float, north: float, east: float, south: float, color: Color) -> void:
+	var nw := center + Vector3(west, 0, north)
+	var ne := center + Vector3(east, 0, north)
+	var sw := center + Vector3(west, 0, south)
+	var se := center + Vector3(east, 0, south)
 	for vertex: Vector3 in [nw, ne, sw, ne, se, sw]:
 		_cell_mesh.surface_set_color(color)
 		_cell_mesh.surface_add_vertex(vertex)
-

@@ -9,13 +9,16 @@ const NORTH_TRAIL := [
 	Vector3(10, 0, -9.0), Vector3(16, 0, -7.0), Vector3(22.0, 0, -3.2)
 ]
 
+const Shape := preload("res://art/geometry.gd")
+const TideShader := preload("res://art/tidal_water.gdshader")
+
 var _rng := RandomNumberGenerator.new()
-var _earth := _material(Color("#465e56"))
-var _basalt := _material(Color("#344247"))
-var _ruin := _material(Color("#6d786a"))
-var _bark := _material(Color("#473d3a"))
-var _crown := _material(Color("#304f4c"))
-var _needles := _material(Color("#40615b"))
+var _earth := Shape.ground(Color("#233b34"), Color("#586953"))
+var _basalt := Shape.stone(Color("#4b5355"), Vector2(1.0, 0.53), 0.38, 0.73, 0.26)
+var _ruin := Shape.stone(Color("#77766b"), Vector2(0.84, 0.39), 0.42, 0.74, 0.83)
+var _bark := Shape.stone(Color("#484038"), Vector2(0.19, 2.4), 0.3, 0.55, 0.12)
+var _foliage := _needle_material()
+var _rune := Shape.material(Color("#6da99b"), 0.48, 0.3)
 
 
 func _ready() -> void:
@@ -28,13 +31,21 @@ func _ready() -> void:
 
 	var water := PlaneMesh.new()
 	water.size = Vector2(92, 72)
-	_mesh(self, water, _material(Color("#273e46")), Vector3(0, -0.47, 0))
+	var tide := ShaderMaterial.new()
+	tide.shader = TideShader
+	tide.set_shader_parameter(&"deep_water", Color("#20363a"))
+	tide.set_shader_parameter(&"crest", Color("#59706d"))
+	tide.set_shader_parameter(&"shore", Vector2(26.0, 17.0))
+	tide.set_shader_parameter(&"coast_foam", 0.62)
+	_mesh(self, water, tide, Vector3(0, -0.47, 0))
 
 	# Hand placed landmarks anchor both routes.
 	_block(Vector3(-2, 0.2, -6.1), Vector3(2.6, 0.4, 1.9), _basalt)
 	var stone := _block(Vector3(-2.2, 1.48, -6.15), Vector3(0.9, 2.56, 1.25), _ruin)
 	stone.rotation.y = 0.16
-	_mesh(stone, _box(Vector3(0.41, 0.05, 0.65)), _material(Color("#6da99b")), Vector3(0, 1.29, 0))
+	Shape.ring(stone, Vector3(0, 0.35, 0.65), 0.27, 0.04, _rune, Vector3(PI / 2.0, 0, 0))
+	Shape.rod(stone, Vector3(0, -0.28, 0.65), Vector3(0, 0.31, 0.65), 0.021, _rune)
+	Shape.box(stone, Vector3(0, 1.28, 0), Vector3(0.63, 0.12, 0.88), _basalt).rotation.z = 0.14
 	for part: Vector3 in [Vector3(13, 0, -4.3), Vector3(14.55, 0, -4.3), Vector3(17.7, 0, -4.3)]:
 		for course in range(2 if part.x < 14.0 else 3):
 			var block := _block(part + Vector3(0, 0.29 + course * 0.57, 0), Vector3(1.48, 0.56, 0.69), _ruin)
@@ -50,8 +61,12 @@ func _ready() -> void:
 		for course in range(4):
 			_block(pier + Vector3.UP * (0.79 + 0.63 * course), Vector3(1.7, 0.62, 1.04), _ruin)
 		_block(pier + Vector3.UP * 3.13, Vector3(1.85, 0.28, 1.24), _basalt)
-	_mesh(self, _box(Vector3(1.40, 0.75, 4.94)), _ruin, gateway + Vector3.UP * 3.65)
-	_mesh(self, _box(Vector3(1.72, 0.17, 5.26)), _basalt, gateway + Vector3.UP * 4.08)
+	for piece in range(9):
+		var angle := (float(piece) + 0.5) * PI / 9.0
+		var point := gateway + Vector3(0, 3.03 + sin(angle) * 2.04, cos(angle) * 2.04)
+		var arch_stone := Shape.box(self, point, Vector3(1.55, 0.66, 0.69), _ruin)
+		arch_stone.rotation.x = angle - PI / 2.0
+	Shape.box(self, gateway + Vector3(0, 5.15, 0), Vector3(1.69, 0.81, 0.48), _basalt)
 
 	for z in [-15.0, 15.0]:
 		for x in [-23.0, -18.0, -12.0, -5.0, 1.0, 7.0, 13.0, 19.0, 24.0]:
@@ -69,13 +84,15 @@ func _ready() -> void:
 		if index % 2 == 0:
 			z = -z - 1.0
 		_rock(Vector3(x, 0, z), index % 7 == 0)
+	_coastal_scrub()
+	_rocky_shore()
 
 
-func _material(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.94
-	return material
+func _needle_material() -> StandardMaterial3D:
+	var finish := Shape.material(Color.WHITE)
+	finish.vertex_color_use_as_albedo = true
+	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return finish
 
 
 func _box(dimensions: Vector3) -> BoxMesh:
@@ -108,9 +125,7 @@ func _block(point: Vector3, dimensions: Vector3, material: Material) -> StaticBo
 
 
 func _trail(points: Array, half_width: float) -> void:
-	var material := _material(Color("#777864"))
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.vertex_color_use_as_albedo = true
+	var material := Shape.ground(Color("#514c40"), Color("#8d8266"), true)
 	var ribbon := SurfaceTool.new()
 	ribbon.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for index in range(points.size() - 1):
@@ -120,25 +135,94 @@ func _trail(points: Array, half_width: float) -> void:
 		var b_dir: Vector3 = points[mini(index + 2, points.size() - 1)] - points[index]
 		var left := a_dir.normalized().cross(Vector3.UP) * half_width
 		var right := b_dir.normalized().cross(Vector3.UP) * half_width
-		for point: Vector3 in [a + left, a - left, b + right, a - left, b - right, b + right]:
-			ribbon.set_color(Color(0.98 if index % 2 else 1.0, 0.99, 0.97))
+		var positions := [a + left, a - left, b + right, a - left, b - right, b + right]
+		var across := [0.0, 1.0, 0.0, 1.0, 1.0, 0.0]
+		for vertex in range(6):
+			ribbon.set_uv(Vector2(index, across[vertex]))
 			ribbon.set_normal(Vector3.UP)
-			ribbon.add_vertex(point + Vector3.UP * 0.014)
+			ribbon.add_vertex(positions[vertex] + Vector3.UP * 0.016)
 	_mesh(self, ribbon.commit(), material, Vector3.ZERO)
 
 
 func _tree(point: Vector3) -> void:
 	var height := _rng.randf_range(3.2, 5.5)
-	var trunk := _block(point + Vector3.UP * height * 0.21, Vector3(0.38, height * 0.42, 0.38), _bark)
+	var trunk := _block(point + Vector3.UP * height * 0.21, Vector3(0.32, height * 0.42, 0.32), _bark)
 	trunk.rotate_y(_rng.randf_range(-0.5, 0.5))
-	for tier in range(3):
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.08
-		cone.bottom_radius = height * (0.25 - tier * 0.052)
-		cone.height = height * 0.44
-		cone.radial_segments = 6
-		var foliage := _mesh(self, cone, _crown if tier == 0 else _needles, point + Vector3(0, height * (0.43 + tier * 0.17), 0))
-		foliage.rotation.y = _rng.randf_range(-0.35, 0.35)
+	Shape.cylinder(trunk, Vector3(0, height * 0.09, 0), 0.056, 0.22, height * 0.55, _bark, 8)
+	var crown := SurfaceTool.new()
+	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lean := Vector3(_rng.randf_range(-0.13, 0.27), 0, _rng.randf_range(-0.2, 0.28))
+	for tier in range(5):
+		var y := (0.32 + tier * 0.127) * height
+		var spread := height * (0.272 - tier * 0.042)
+		var top := point + Vector3.UP * (y + height * 0.26) + lean * tier
+		var rim: Array[Vector3] = []
+		for branch in range(16):
+			var angle := float(branch) * TAU / 16.0 + tier * 0.24
+			var radius := spread * (0.56 if branch % 2 else _rng.randf_range(0.86, 1.12))
+			rim.append(point + Vector3(cos(angle) * radius, y + _rng.randf_range(-0.12, 0.13), sin(angle) * radius) + lean * tier)
+		for branch in range(rim.size()):
+			var outer := rim[branch]
+			var next := rim[(branch + 1) % rim.size()]
+			var color := Color("#264039").lerp(Color("#607160"), _rng.randf_range(0.15, 0.72))
+			crown.set_color(color.lightened(0.08))
+			crown.add_vertex(top)
+			crown.set_color(color)
+			crown.add_vertex(next)
+			crown.set_color(color.darkened(0.13))
+			crown.add_vertex(outer)
+	crown.generate_normals()
+	_mesh(self, crown.commit(), _foliage, Vector3.ZERO)
+
+
+func _coastal_scrub() -> void:
+	var blades := SurfaceTool.new()
+	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for tuft in range(170):
+		var x := _rng.randf_range(-24.6, 24.7)
+		var z := _rng.randf_range(4.9, 15.6)
+		if tuft % 2 == 0:
+			z = -z - 0.4
+		var base := Vector3(x, 0.02, z)
+		for blade in range(5):
+			var angle := _rng.randf() * TAU
+			var direction := Vector3(cos(angle), 0, sin(angle))
+			var root := base + direction * _rng.randf_range(0.03, 0.27)
+			var spread := _rng.randf_range(0.015, 0.035)
+			var height := _rng.randf_range(0.20, 0.62)
+			blades.set_color(Color("#374737"))
+			blades.add_vertex(root + direction.cross(Vector3.UP) * spread)
+			blades.add_vertex(root - direction.cross(Vector3.UP) * spread)
+			blades.set_color(Color("#828368"))
+			blades.add_vertex(root + Vector3.UP * height + direction * height * 0.28)
+	blades.generate_normals()
+	_mesh(self, blades.commit(), _foliage, Vector3.ZERO)
+
+
+func _rocky_shore() -> void:
+	var shore := SurfaceTool.new()
+	shore.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		_add_shore(shore, Vector3(26.0 * side, 0, 0), Vector3(0, 0, side), Vector3(side, 0, 0), 17.0)
+		_add_shore(shore, Vector3(0, 0, 17.0 * side), Vector3(-side, 0, 0), Vector3(0, 0, side), 26.0)
+	shore.generate_normals()
+	_mesh(self, shore.commit(), _basalt, Vector3.ZERO)
+
+
+func _add_shore(shore: SurfaceTool, center: Vector3, tangent: Vector3, outward: Vector3, half: float) -> void:
+	var previous_inner := center - tangent * half - outward * 0.14 + Vector3.DOWN * 0.02
+	var previous_outer := previous_inner + outward * 1.15 + Vector3.DOWN * 0.58
+	var segments := ceili(half * 1.42)
+	for segment in range(1, segments + 1):
+		var along := lerpf(-half, half, float(segment) / segments)
+		var inner := center + tangent * along - outward * 0.14 + Vector3.DOWN * 0.02
+		var point := inner + outward * _rng.randf_range(0.70, 2.40) + Vector3.DOWN * _rng.randf_range(0.52, 0.71)
+		for vertex: Vector3 in [previous_inner, previous_outer, inner, inner, previous_outer, point]:
+			shore.add_vertex(vertex)
+		if segment % 3 == 0:
+			_rock(inner + outward * 0.45 + Vector3.DOWN * 0.20, true)
+		previous_inner = inner
+		previous_outer = point
 
 
 func _rock(point: Vector3, tall: bool) -> void:

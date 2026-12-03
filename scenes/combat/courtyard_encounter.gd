@@ -67,6 +67,7 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	_hero.global_position = Grid.cell_center(hero_cell)
 	_enemy.global_position = Grid.cell_center(enemy_cell)
 	_enemy.show()
+	_face_opponents()
 	hero_hp = HERO_MAX_HP
 	enemy_hp = ENEMY_MAX_HP
 	round_number = 1
@@ -176,10 +177,26 @@ func _animate_path(actor: Node3D, path: Array) -> void:
 	busy = true
 	changed.emit()
 	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var from := actor.global_position
 	for cell: Vector2i in path:
-		tween.tween_property(actor, "global_position", Grid.cell_center(cell), 0.13)
+		var step := Grid.cell_center(cell)
+		tween.tween_callback(_face.bind(actor, step - from))
+		tween.tween_property(actor, "global_position", step, 0.13)
+		from = step
 	await tween.finished
+	_face_opponents()
 	busy = false
+
+
+func _face_opponents() -> void:
+	var offset := _enemy.global_position - _hero.global_position
+	_face(_hero, offset)
+	_face(_enemy, -offset)
+
+
+func _face(actor: Node3D, direction: Vector3) -> void:
+	var model := actor.get_node("Visuals") as Node3D
+	model.rotation.y = atan2(-direction.x, -direction.z)
 
 
 func _refresh_paths() -> void:
