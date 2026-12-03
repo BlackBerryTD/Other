@@ -42,6 +42,11 @@ func _run() -> void:
 		_fail("Travel did not retain the intro state and both landmark discoveries")
 		return
 
+	for point: Vector3 in [Vector3(-12.2, 0, 7.13), Vector3(-7.9, 0, 7.55), Vector3(7.5, 0, -12.4), Vector3(10.3, 0, -14.9), Vector3(15, 0, -12)]:
+		if not await _walk_near(world, point):
+			_fail("The new woodland trails did not reach %s" % point)
+			return
+
 	if not world.zone._walk_to(Vector3(-24.4, 0, 0)):
 		_fail("The return passage is unreachable")
 		return

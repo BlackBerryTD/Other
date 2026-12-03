@@ -19,8 +19,8 @@ position = Vector3(0, 0.77, 0)
 shape = SubResource("wanderer_shape")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
-path_desired_distance = 0.22
-target_desired_distance = 0.20
+path_desired_distance = 0.36
+target_desired_distance = 0.30
 
 [node name="Visuals" type="Node3D" parent="."]
 script = ExtResource("art")
