@@ -46,6 +46,9 @@ func _run() -> void:
 		quit(1)
 		return
 
+	var visual := hero.get_node("Visuals")
+	_expect(visual._weapon.visible and not visual._sheathed.visible, "The Wanderer draws the sword when battle begins")
+
 	var old_cell: Vector2i = battle.hero_cell
 	var cells: Array = battle.reachable_cells()
 	_expect(not cells.is_empty() and battle.enemy_cell not in cells, "Movement excludes occupied enemy cell")
@@ -78,6 +81,8 @@ func _run() -> void:
 			battle.action_available = true
 			battle.attack()
 		_expect(not battle.active and hero.is_physics_processing(), "Victory restores exploration")
+		await create_timer(0.55).timeout
+		_expect(visual._sheathed.visible and not visual._weapon.visible, "The Wanderer sheathes the sword after the last strike")
 
 	if not _failed:
 		print("Tactical combat smoke passed")

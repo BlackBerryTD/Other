@@ -65,6 +65,8 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	_hero.global_position = Grid.cell_center(hero_cell)
 	_enemy.global_position = Grid.cell_center(enemy_cell)
 	_enemy.show()
+	_hero.get_node("Visuals").set_combat_pose(true)
+	_enemy.get_node("Visuals").set_combat_pose(true)
 	_face_opponents()
 	hero_hp = HERO_MAX_HP
 	enemy_hp = enemy_max_hp
@@ -120,6 +122,7 @@ func guard() -> void:
 		return
 	action_available = false
 	_guarding = true
+	_hero.get_node("Visuals").play_pose(&"guard")
 	_record(&"HM_BATTLE_GUARDED")
 	changed.emit()
 
@@ -222,11 +225,16 @@ func _refresh_paths() -> void:
 
 
 func _strike(by_hero: bool) -> void:
+	var attacker: Node3D = _hero if by_hero else _enemy
+	var defender: Node3D = _enemy if by_hero else _hero
+	_face_opponents()
+	attacker.get_node("Visuals").play_pose(&"attack")
 	var disadvantage := not by_hero and _guarding
 	var raw := Dice.d20(_rng, Dice.Mode.DISADVANTAGE if disadvantage else Dice.Mode.NORMAL)
 	var bonus := Dice.modifier(16) + Dice.proficiency(1) if by_hero else enemy_attack_bonus
 	var armor := 12 if by_hero else enemy_armor
 	if Dice.attack_hits(raw, bonus, armor):
+		defender.get_node("Visuals").play_pose(&"hit")
 		var critical := raw == 20
 		var damage := Dice.roll_damage(_rng, 1, 8 if by_hero else 6, 3 if by_hero else 1, critical)
 		if by_hero:
@@ -260,6 +268,8 @@ func _finish(won: bool) -> void:
 	movement_left = 0
 	_paths.clear()
 	_enemy.hide()
+	_hero.get_node("Visuals").set_combat_pose(false)
+	_enemy.get_node("Visuals").set_combat_pose(false)
 	if not won:
 		_hero.global_position = _entry_position
 	_hero.set_physics_process(true)
