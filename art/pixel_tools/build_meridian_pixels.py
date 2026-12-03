@@ -1,4 +1,4 @@
-"""Build the hand-designed voxel character collection. Blender 4.3."""
+"""Build the hand-designed 3D pixel-art character collection. Blender 4.3."""
 from math import cos, sin, pi
 from pathlib import Path
 import base64
@@ -11,6 +11,7 @@ UNIT=0.043
 RACES=('Human','Elf','Dwarf','Half_Orc','Veilborn')
 CLASSES=('Fighter','Rogue','Wizard','Cleric','Ranger')
 PLAYABLE=('Wanderer','Breakwater_Shade','Bronze_Guardian')
+PREVIEWS=(('Dwarf_Mage','Wizard','Dwarf'),)
 SKIN={
  'Human': ('bb8d6a','835d4e','d4a778','503f38'),
  'Elf':('d7b69a','9a786e','ead0ae','d3ccb1'),
@@ -119,12 +120,13 @@ def face(s,race,h,hood=False,mask=False,helmet=False):
     if mask:
         skin,shadow,light,hair=('a9aa93','6a746b','d2cdb0','443747')
     jaw=4.2 if race=='Half_Orc' else 3.9 if race=='Dwarf' else 3.35
-    s.form('head',0,0,h-4.7,jaw,3.12,4.6,skin,3)
-    s.form('head',0,.22,h-6.7,jaw*.93,2.4,2.45,skin,2.4)
+    s.form('head',0,0,h-4.4,jaw,3.2,4.4,skin,2.2)
+    s.form('head',0,.28,h-6.5,jaw*.91,2.52,2.55,skin,2.1)
     if not mask and not hood:
         s.form('head',0,-.52,h-1.6,jaw*1.05,3.18,1.9,hair,2.7)
         for x in range(-3,4):
-            front_pixel(s,'head',x,h-2,hair,1)
+            front_pixel(s,'head',x,h-2 if abs(x)<2 else h-3,hair)
+            front_pixel(s,'head',x,h-1,'a96343' if race=='Dwarf' and x%3==0 else hair)
         for sign in (-1,1):
             s.box('head',sign*3-(sign<0),sign*3+(sign>0),-2,0,h-4,h-3,hair)
     for sign in (-1,1):
@@ -135,17 +137,23 @@ def face(s,race,h,hood=False,mask=False,helmet=False):
             s.dot('head',cx+sign*2,1,h-4,shadow)
         elif not hood:
             s.form('head',cx,.2,h-5.0,1.22,1.1,1.4,skin)
-        for x in (sign,2*sign):
-            front_pixel(s,'head',x,h-4,INK)
-        front_pixel(s,'head',2*sign,h-4,'add7d9' if race=='Veilborn' else ('292936' if mask else 'a99d88'))
-        front_pixel(s,'head',2*sign,h-3,shadow)
+        front_pixel(s,'head',sign,h-4,INK)
+        front_pixel(s,'head',2*sign,h-4,'add7d9' if race=='Veilborn' else ('292936' if mask else 'bcb4a2'))
+        front_pixel(s,'head',2*sign,h-3,hair if race=='Dwarf' else shadow)
+        front_pixel(s,'head',2*sign,h-5,skin)
+        front_pixel(s,'head',3*sign,h-5,shadow)
         if race=='Half_Orc': s.box('head',sign*2,sign*2,3,3,h-8,h-7,'dfcba2')
-    front_pixel(s,'head',0,h-5,light,1)
+    s.form('head',0,3.08,h-5.0,1.12,1.21,1.69,skin)
+    front_pixel(s,'head',0,h-5,light)
     front_pixel(s,'head',0,h-6,shadow)
     if race=='Dwarf':
-        for x in range(-3,3):
-            s.stroke('head',(x,2,h-6),(x,3,h-9+(x%2)),0,hair if x%2 else 'b37342')
-        s.box('head',-2,1,4,4,h-9,h-7,hair)
+        s.form('head',0,2.6,h-8.5,3.42,2.31,2.5,hair,2.2)
+        s.form('head',0,2.9,h-10.0,2.27,1.85,2.07,'884b38',2.2)
+        for sign in (-1,1):
+            s.stroke('head',(sign,4,h-7),(sign*2,3,h-6),0,'bd774c')
+            s.stroke('head',(sign*2,4,h-8),(sign,4,h-10),0,'ab6342')
+            s.dot('head',sign,4,h-11,BRASS[1])
+        front_pixel(s,'head',0,h-8,'593b32')
     elif not mask:
         front_pixel(s,'head',-1,h-7,shadow)
         front_pixel(s,'head',0,h-7,shadow)
@@ -181,19 +189,21 @@ def base(s,race,kit):
         s.box(BOOTS[index],lx-2,lx+1,2,2,knee-3,knee-2,LEATHER[2] if not guard else BRASS[1])
         ax=sign*round(6*broad)
         elbow=shoulder-5
-        s.form(ARMS[index],ax,.05,shoulder-2.6,2.6*broad,2.9,4.5,c,3)
-        s.form(HANDS[index],ax+sign,1,elbow-3.1,2.2*broad,2.3,4.1,LEATHER[0] if not shade else d,3.0)
-        s.form(HANDS[index],ax+sign,1.4,elbow-6.3,2.0*broad,2.1,2.2,LEATHER[1] if not shade else '5d5a58',3)
-        s.box(HANDS[index],ax+sign-1,ax+sign+1,3,3,elbow-3,elbow-2,t if not shade else '807267')
-    s.form('torso',0,0,(shoulder+waist)/2,5.5*broad,3.45,(shoulder-waist)*.59,c,3.0)
-    s.form('torso',0,-.3,waist,4.35*broad,3.23,3.8,c,3)
+        s.form(ARMS[index],ax,.05,shoulder-2.6,2.48*broad,2.9,4.5,c,2.15)
+        s.form(HANDS[index],ax+sign,1,elbow-3.1,2.05*broad,2.3,4.1,LEATHER[0] if not shade else d,2.3)
+        hand=SKIN[race][0] if kit in ('Wizard','Dwarf','Elf','Human','Half_Orc','Veilborn') else LEATHER[1]
+        s.form(HANDS[index],ax+sign,1.4,elbow-6.3,1.86*broad,2.1,2.18,hand if not shade else '5d5a58',2.2)
+        for x in range(ax+sign-1,ax+sign+2):
+            front_pixel(s,HANDS[index],x,elbow-3,t if not shade else '807267')
+    s.form('torso',0,0,(shoulder+waist)/2,5.5*broad,3.45,(shoulder-waist)*.59,c,2.36)
+    s.form('torso',0,-.3,waist,4.35*broad,3.23,3.8,c,2.45)
     s.box('torso',-4,3,-3,3,waist-1,waist,LEATHER[1])
     s.box('torso',0,1,4,4,waist-1,waist,BRASS[2])
     s.box('torso',-2,1,-1,1,h-12,h-8,SKIN[race][1] if not guard else BRASS[1])
     for z in range(waist+2,shoulder-1):
         x=-4+(z-waist)//2
-        if -4<=x<=4: front_pixel(s,'torso',x,z,LEATHER[0],1)
-        if z%3==0: front_pixel(s,'torso',x+2,z,t,1)
+        if -4<=x<=4: front_pixel(s,'torso',x,z,LEATHER[0])
+        if z%3==0: front_pixel(s,'torso',x+2,z,t)
     face(s,race,h,hood=(c,d,t,p) if kit in ('Rogue','Ranger','Wanderer','Breakwater_Shade') else False,
          mask=shade,helmet=guard)
     return h,waist,shoulder,round(6*broad),knee
@@ -205,8 +215,10 @@ def cape(s,height,waist,color,dark,ragged=False):
             taper=7-(z-height+4)*.37
             if abs(x)>taper or (ragged and z<11 and (x+7)%4==0 and z<8+abs(x)%3):
                 continue
-            y=-4-abs(x)%3-(height-z)//10
+            y=round(-4.3-.85*cos(x*pi/3)-(height-z)*.085)
             s.dot('cape',x,y,z,color if abs(x)<6 and x%4!=0 else dark)
+            if abs(x)<taper-1.0:
+                s.dot('cape',x,y+1,z,color)
 
 
 def plates(s,shoulder,waist,wide,palette=IRON):
@@ -244,9 +256,23 @@ def gear(s,kit,h,waist,shoulder,wide,knee):
             width=round(4+(waist-z)*.12)
             for x in range(-width,width+1):
                 if kit=='Breakwater_Shade' and z<10 and (x%5==1 or abs(x)>=width): continue
-                y=3+(abs(x)%3==0)
-                color=dark if abs(x)>width-2 else (trim if x==0 and kit=='Cleric' else cloth)
+                y=round(3.43+.58*cos(x*pi/3)+(waist-z)*.044)
+                if kit=='Wizard':
+                    color=trim if (abs(x)==width-1 or z==end+1) else dark if abs(x)==width or x%4==0 else cloth
+                else:
+                    color=dark if abs(x)>width-2 else (trim if x==0 and kit=='Cleric' else cloth)
                 s.dot('torso',x,y,z,color)
+                if abs(x)<width:
+                    s.dot('torso',x,y-1,z,dark)
+    if kit=='Wizard':
+        for z in range(waist+1,shoulder):
+            for side in (-1,1):
+                front_pixel(s,'torso',side*(1+(z-waist)//4),z,trim if z%4==0 else dark)
+        for index,side in enumerate((-1,1)):
+            for di in (-1,0,1):
+                front_pixel(s,ARMS[index],side*wide+di,shoulder-4,trim)
+        front_pixel(s,'torso',0,shoulder-2,BRASS[2])
+        front_pixel(s,'torso',0,shoulder-3,'8acbc0')
     if kit=='Fighter':
         sx=-wide-2
         for x in range(-5,6):
@@ -264,7 +290,11 @@ def gear(s,kit,h,waist,shoulder,wide,knee):
     if kit in ('Wizard','Cleric','Bronze_Guardian','Breakwater_Shade'):
         x=wide+2
         top=h-3 if kit=='Wizard' else h-9
-        s.stroke('weapon',(x+2,3,6),(x,4,top),0,BRASS[1] if kit=='Bronze_Guardian' else LEATHER[2])
+        shaft=BRASS[1] if kit=='Bronze_Guardian' else LEATHER[2]
+        for z in range(6,top+1):
+            s.box('weapon',x,x+1,3,4,z,z,shaft)
+            if z in (8,waist-5,waist-4,top-5):
+                s.box('weapon',x,x+1,3,4,z,z,BRASS[1])
         if kit=='Cleric':
             s.form('weapon',x,4,top,2.65,2.1,3,BRASS[0],3)
             for z in (top-1,top+1): s.box('weapon',x-3,x+2,4,4,z,z,BRASS[2])
@@ -276,15 +306,19 @@ def gear(s,kit,h,waist,shoulder,wide,knee):
             s.dot('weapon',x+6,4,top+1,IRON[2])
         else:
             ring=BRASS[0]
-            for i in range(20):
-                a=i*pi/10
-                s.dot('weapon',x+round(3*cos(a)),4,top+round(3.4*sin(a)),ring)
-            s.form('weapon',x,4,top,1.7,1.2,2.3,'8acbc0',3)
+            for dx in range(-4,5):
+                for dz in range(-4,5):
+                    if 7<=dx*dx+dz*dz<=17:
+                        s.dot('weapon',x+dx,4,top+dz,BRASS[2] if dz>1 else ring)
+            s.form('weapon',x,4,top,1.7,1.45,2.6,'8acbc0',1.65)
             s.dot('weapon',x,5,top+1,'d7f0cc')
         if kit=='Wizard':
-            s.box('left_forearm',-wide-4,-wide+1,4,6,waist-6,waist-1,LEATHER[0])
-            s.box('left_forearm',-wide-3,-wide,7,7,waist-5,waist-2,'b8a685')
-            s.stroke('left_forearm',(-wide-2,8,waist-5),(-wide-2,8,waist-2),0,'7da6a6')
+            s.form('left_forearm',-wide-1.25,4.8,waist-4,3.05,1.76,3.2,LEATHER[0],3.4)
+            s.box('left_forearm',-wide-3,-wide,6,6,waist-5,waist-2,'b8a685')
+            s.stroke('left_forearm',(-wide-2,6,waist-5),(-wide-2,6,waist-2),0,'7da6a6')
+            for x in (-wide-3,-wide):
+                for z in (waist-5,waist-2):
+                    s.dot('left_forearm',x,6,z,BRASS[2])
     if kit=='Ranger':
         for z in range(waist-9,h-4):
             x=-wide-1-round(5*sin((z-(waist-9))*pi/(h-4-waist+9)))
@@ -311,32 +345,55 @@ def gear(s,kit,h,waist,shoulder,wide,knee):
                 if abs(x)+abs(dz)<4: front_pixel(s,'torso',x,z+dz,BRASS[1] if abs(x)+abs(dz)>1 else 'a7dfca',1)
 
 
-def surface_obj(name,part,voxels,collection,material):
-    verts,faces,colors=[],[],[]
-    indexed={}
+def rounded_surface(voxels,rounding):
+    quads=[]
+    neighbors={}
+    normal_sums={}
     for (x,y,z),code in voxels.items():
         grain=(x*131+y*193+z*227) % 29
-        texture=.88 if grain in (2,4,13) else 1.08 if grain in (9,17) else 1.
+        texture=.93 if grain in (2,4,13) else 1.055 if grain in (9,17) else 1.
         for normal,corners,shade in FACES:
             if (x+normal[0],y+normal[1],z+normal[2]) in voxels:
                 continue
-            tone=rgb(code,texture*shade)
-            face_indices=[]
-            for a,b,c in corners:
-                key=(x+a,y+b,z+c,tone)
-                if key not in indexed:
-                    indexed[key]=len(verts)
-                    verts.append(((x+a)*UNIT,(y+b)*UNIT,(z+c)*UNIT))
-                face_indices.append(indexed[key])
-            faces.append(face_indices)
-            colors.append(tone)
+            quad=tuple((x+a,y+b,z+c) for a,b,c in corners)
+            for index,point in enumerate(quad):
+                neighbors.setdefault(point,set()).update((quad[index-1],quad[(index+1)%4]))
+                normal_sums.setdefault(point,Vector((0,0,0)))
+                normal_sums[point]+=Vector(normal)
+            quads.append((quad,normal,rgb(code,texture*(1+(shade-1)*.52))))
+    positions={point: Vector(point) for point in neighbors}
+    for weight in (.68,.35):
+        rounded={}
+        for point,adjacent in neighbors.items():
+            center=sum((positions[other] for other in sorted(adjacent)),Vector((0,0,0)))/len(adjacent)
+            position=positions[point].lerp(center,weight*rounding)
+            if point[2]==0:
+                position.z=0
+            rounded[point]=position
+        positions=rounded
+    return positions,normal_sums,quads
+
+
+def surface_obj(name,part,voxels,collection,material):
+    rounding=.56 if part in ('weapon','sheath') else .84 if part=='cape' else 1.
+    positions,normal_sums,quads=rounded_surface(voxels,rounding)
+    indexed={point:index for index,point in enumerate(positions)}
+    verts=[position*UNIT for position in positions.values()]
+    faces=[[indexed[point] for point in quad] for quad,_,_ in quads]
+    normals=[]
+    for quad,normal,_ in quads:
+        facing=Vector(normal)
+        for point in quad:
+            normals.append(facing.lerp(normal_sums[point].normalized(),.66*rounding).normalized())
     mesh=bpy.data.meshes.new(f'{name}__{part}')
     mesh.from_pydata(verts,[],faces)
     mesh.update()
     attribute=mesh.color_attributes.new(name='Palette',type='BYTE_COLOR',domain='CORNER')
-    for poly,tone in zip(mesh.polygons,colors):
+    for poly,(_,_,tone) in zip(mesh.polygons,quads):
+        poly.use_smooth=True
         for loop_index in poly.loop_indices:
             attribute.data[loop_index].color=tone
+    mesh.normals_split_custom_set(normals)
     obj=bpy.data.objects.new(f'{name}__{part}',mesh)
     collection.objects.link(obj)
     mesh.materials.append(material)
@@ -363,7 +420,6 @@ def lineup(name,category,arrangement):
         model.instance_collection=collection
         model.location=((len(arrangement)-1)/2*1.52-index*1.52,0,0)
         model.rotation_euler.z=(index-(len(arrangement)-1)/2)*.052
-        base_angle=pi/2
         text=bpy.data.curves.new(title,'FONT')
         text.body=title
         text.size=.139
@@ -453,6 +509,7 @@ def write_godot_data(output):
 
 
 def export_model(name,kit,race,stage,output,asset_material):
+    bpy.context.window.scene=stage
     category=bpy.data.collections.new(name)
     stage.collection.children.link(category)
     data=Sculpt()
@@ -469,37 +526,58 @@ def export_model(name,kit,race,stage,output,asset_material):
     return category
 
 
-output=Path(sys.argv[sys.argv.index('--')+1]).resolve()
-output.mkdir(parents=True,exist_ok=True)
-write_godot_data(output/'pixel_cast_data.gd')
-if '--data-only' in sys.argv:
-    raise SystemExit(0)
-bpy.ops.object.select_all(action='SELECT')
-bpy.ops.object.delete(use_global=False)
-stage=bpy.context.scene
-stage.name='Model Library'
-asset_mat=simple_material('Meridian vertex palette','ffffff')
-nodes=asset_mat.node_tree.nodes
-vertex=nodes.new('ShaderNodeVertexColor')
-vertex.layer_name='Palette'
-asset_mat.node_tree.links.new(vertex.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
-floor_material=simple_material('Neutral slate','353c49')
-label_material=simple_material('Warm lettering','d8c6a5')
-categories=[]
-for title,families in [('Meridian_Pixel_Races',RACES),('Meridian_Pixel_Classes',CLASSES),('Meridian_Pixel_Cast',PLAYABLE)]:
-    variants=[]
-    for name in families:
-        race=name if name in RACES else 'Human'
-        group=export_model(name,name,race,stage,output,asset_mat)
-        variants.append((group,name.replace('_',' ')))
-    categories.append((title,variants))
-placeholder=bpy.data.collections.new('Display')
-for title,variants in categories:
-    lineup(title,placeholder,variants)
-bpy.context.window.scene=bpy.data.scenes[categories[0][0]]
-bpy.ops.wm.save_as_mainfile(filepath=str(output/'Meridian_Pixel_Characters.blend'))
-for title,_ in categories:
-    bpy.context.window.scene=bpy.data.scenes[title]
-    bpy.context.scene.render.filepath=str(output/(title+'.png'))
-    bpy.ops.render.render(write_still=True)
-print('MERIDIAN_PIXEL_BUILD_PASS',flush=True)
+def main(output, flags):
+    global floor_material,label_material
+    output.mkdir(parents=True,exist_ok=True)
+    write_godot_data(output/'pixel_cast_data.gd')
+    if '--data-only' in flags:
+        return
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.delete(use_global=False)
+    stage=bpy.context.scene
+    stage.name='Model Library'
+    asset_mat=simple_material('Meridian vertex palette','ffffff')
+    nodes=asset_mat.node_tree.nodes
+    vertex=nodes.new('ShaderNodeVertexColor')
+    vertex.layer_name='Palette'
+    asset_mat.node_tree.links.new(vertex.outputs['Color'],nodes.get('Principled BSDF').inputs['Base Color'])
+    floor_material=simple_material('Neutral slate','353c49')
+    label_material=simple_material('Warm lettering','d8c6a5')
+    placeholder=bpy.data.collections.new('Display')
+    scenes=[]
+    for name,kit,race in PREVIEWS:
+        model=export_model(name,kit,race,stage,output,asset_mat)
+        scene=lineup('Meridian_Pixel_'+name,placeholder,[(model,'Front'),(model,'Back')])
+        for label in ('Front label','Back label'):
+            bpy.data.objects.remove(scene.objects[label],do_unlink=True)
+        scene.objects['Front'].location.x=.86
+        scene.objects['Front'].rotation_euler.z=-pi/10
+        scene.objects['Back'].location.x=-.87
+        scene.objects['Back'].rotation_euler.z=pi*152/180
+        scene.camera.location=(0,7.5,3.42)
+        scene.camera.rotation_euler=(Vector((0,0,.75))-scene.camera.location).to_track_quat('-Z','Y').to_euler()
+        scene.camera.data.ortho_scale=3.58
+        scene.render.resolution_x=1280
+        scene.render.resolution_y=760
+        scenes.append(scene)
+    if '--preview-only' not in flags:
+        for title,families in [('Meridian_Pixel_Races',RACES),('Meridian_Pixel_Classes',CLASSES),('Meridian_Pixel_Cast',PLAYABLE)]:
+            variants=[]
+            for name in families:
+                race=name if name in RACES else 'Human'
+                group=export_model(name,name,race,stage,output,asset_mat)
+                variants.append((group,name.replace('_',' ')))
+            scenes.append(lineup(title,placeholder,variants))
+    bpy.context.window.scene=scenes[0]
+    bpy.ops.wm.save_as_mainfile(filepath=str(output/'Meridian_Pixel_Characters.blend'))
+    for scene in scenes:
+        bpy.context.window.scene=scene
+        scene.cycles.adaptive_threshold=.035
+        scene.render.filepath=str(output/(scene.name+'.png'))
+        bpy.ops.render.render(write_still=True)
+    print('MERIDIAN_PIXEL_BUILD_PASS',flush=True)
+
+
+if __name__=='__main__':
+    output_dir,*options=sys.argv[sys.argv.index('--')+1:]
+    main(Path(output_dir).resolve(),options)

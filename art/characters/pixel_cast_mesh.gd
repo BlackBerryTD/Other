@@ -31,7 +31,11 @@ static func model(name: StringName) -> Dictionary:
 	for part: StringName in record.parts:
 		var encoded: Array = record.parts[part]
 		var voxels := _decode(encoded)
-		parts[part] = _surface(voxels, palette, material)
+		var rounding := 1.0
+		match part:
+			&"weapon", &"sheath": rounding = 0.56
+			&"cape": rounding = 0.84
+		parts[part] = _surface(voxels, palette, material, rounding)
 	_models[name] = parts
 	return parts
 
@@ -46,22 +50,60 @@ static func _decode(encoded: Array) -> Dictionary[Vector3i, int]:
 	return voxels
 
 
-static func _surface(voxels: Dictionary[Vector3i, int], palette: Array[Color], material: Material) -> ArrayMesh:
-	var builder := SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-	builder.set_material(material)
+static func _surface(voxels: Dictionary[Vector3i, int], palette: Array[Color], material: Material, rounding: float) -> ArrayMesh:
+	var positions: Dictionary[Vector3i, Vector3] = {}
+	var normal_sums: Dictionary[Vector3i, Vector3] = {}
+	var neighbors: Dictionary[Vector3i, Dictionary] = {}
+	var quads: Array[Array] = []
 	for point: Vector3i in voxels:
 		var grain := posmod(point.x * 131 + point.y * 193 + point.z * 227, 29)
-		var texture := 0.88 if grain in [2, 4, 13] else (1.08 if grain in [9, 17] else 1.0)
-		var color := palette[voxels[point]]
+		var texture := 0.93 if grain in [2, 4, 13] else (1.055 if grain in [9, 17] else 1.0)
 		for face: Array in FACES:
 			if voxels.has(point + face[0]):
 				continue
-			var strength: float = texture * face[2]
-			builder.set_color(Color(minf(1, color.r * strength), minf(1, color.g * strength), minf(1, color.b * strength)))
-			builder.set_normal(_axis(face[0]))
-			for index: int in TRIANGLES:
-				builder.add_vertex(_axis(point + face[1][index]) * UNIT)
+			var quad: Array[Vector3i] = []
+			for corner: Vector3i in face[1]:
+				quad.append(point + corner)
+			var facing := _axis(face[0])
+			for index in range(4):
+				var vertex := quad[index]
+				if not neighbors.has(vertex):
+					neighbors[vertex] = {}
+					positions[vertex] = _axis(vertex)
+					normal_sums[vertex] = Vector3.ZERO
+				var adjacent := neighbors[vertex]
+				adjacent[quad[(index + 3) % 4]] = true
+				adjacent[quad[(index + 1) % 4]] = true
+				normal_sums[vertex] += facing
+			var strength := texture * lerpf(1.0, face[2], 0.52)
+			var color := palette[voxels[point]] * strength
+			color = Color(minf(1, color.r), minf(1, color.g), minf(1, color.b))
+			quads.append([quad, facing, color])
+
+	# Match the Blender exports. Preserve sole height while rounding adjacent facets.
+	for weight: float in [0.68, 0.35]:
+		var rounded: Dictionary[Vector3i, Vector3] = {}
+		for vertex: Vector3i in neighbors:
+			var adjacent := neighbors[vertex]
+			var center := Vector3.ZERO
+			for neighbor: Vector3i in adjacent:
+				center += positions[neighbor]
+			var position := positions[vertex].lerp(center / adjacent.size(), weight * rounding)
+			if vertex.z == 0:
+				position.y = 0.0
+			rounded[vertex] = position
+		positions = rounded
+
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	builder.set_material(material)
+	for face in quads:
+		var facing: Vector3 = face[1]
+		builder.set_color(face[2])
+		for index: int in TRIANGLES:
+			var vertex: Vector3i = face[0][index]
+			builder.set_normal(facing.lerp(normal_sums[vertex].normalized(), 0.66 * rounding).normalized())
+			builder.add_vertex(positions[vertex] * UNIT)
 	builder.index()
 	return builder.commit()
 
