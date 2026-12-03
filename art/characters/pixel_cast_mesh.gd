@@ -1,6 +1,13 @@
 extends RefCounted
 
 const Data := preload("res://art/characters/pixel_cast_data.gd")
+const VariantData := {
+	&"Human": preload("res://art/characters/creator/human.gd"),
+	&"Elf": preload("res://art/characters/creator/elf.gd"),
+	&"Dwarf": preload("res://art/characters/creator/dwarf.gd"),
+	&"Half_Orc": preload("res://art/characters/creator/half_orc.gd"),
+	&"Veilborn": preload("res://art/characters/creator/veilborn.gd"),
+}
 const UNIT := 0.043
 # Vertex order is flipped when mapping the Blender file into Godot's clockwise faces.
 const FACES := [
@@ -16,10 +23,11 @@ const TRIANGLES := [0, 2, 1, 0, 3, 2]
 static var _models: Dictionary[StringName, Dictionary] = {}
 
 
-static func model(name: StringName) -> Dictionary:
-	if _models.has(name):
-		return _models[name]
-	var record: Dictionary = Data.MODELS[name]
+static func model(name: StringName, race: StringName = &"") -> Dictionary:
+	var key := StringName(String(race) + "/" + String(name))
+	if _models.has(key):
+		return _models[key]
+	var record: Dictionary = Data.MODELS[name] if race.is_empty() else VariantData[race].MODELS[name]
 	var palette: Array[Color] = []
 	for color_code: String in record.palette:
 		palette.append(Color("#" + color_code))
@@ -36,8 +44,12 @@ static func model(name: StringName) -> Dictionary:
 			&"weapon", &"sheath": rounding = 0.56
 			&"cape": rounding = 0.84
 		parts[part] = _surface(voxels, palette, material, rounding)
-	_models[name] = parts
+	_models[key] = parts
 	return parts
+
+
+static func character_rig(race: StringName, role: StringName) -> Vector3i:
+	return VariantData[race].MODELS[role].rig
 
 
 static func _decode(encoded: Array) -> Dictionary[Vector3i, int]:

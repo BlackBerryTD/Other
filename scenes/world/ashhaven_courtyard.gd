@@ -76,7 +76,7 @@ func _physics_process(_delta: float) -> void:
 
 	if _requested_combat and _navigation_ready():
 		_requested_combat = false
-		if combat.begin(wanderer, get_world_3d().direct_space_state, region.get_navigation_map()):
+		if combat.begin(wanderer, get_world_3d().direct_space_state, region.get_navigation_map(), character_profile):
 			_requested_pick = false
 			destination.hide()
 			_set_hovered(null)
@@ -189,7 +189,7 @@ func _refresh_text() -> void:
 		selection_label.text = tr(_selected.get_meta(&"selection_name"))
 	combat_label.visible = combat.round_number > 0
 	if combat_label.visible:
-		var summary := tr("HM_BATTLE_SUMMARY") % [combat.round_number, combat.hero_hp, Encounter.HERO_MAX_HP, opponent, combat.enemy_hp, combat.enemy_max_hp]
+		var summary := tr("HM_BATTLE_SUMMARY") % [combat.round_number, combat.hero_hp, combat.hero_max_hp, opponent, combat.enemy_hp, combat.enemy_max_hp]
 		var initiative := tr("HM_BATTLE_INITIATIVE") % [combat.hero_initiative, opponent, combat.enemy_initiative]
 		var turn := ""
 		if combat.active and combat.player_turn:

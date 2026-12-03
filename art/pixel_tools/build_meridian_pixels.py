@@ -475,9 +475,10 @@ def lineup(name,category,arrangement):
     return scene
 
 
-def godot_palette_record(kit):
+def godot_palette_record(kit,race):
     data=Sculpt()
-    gear(data,kit,*base(data,'Human',kit))
+    rig=base(data,race,kit)
+    gear(data,kit,*rig)
     data.remove_overlaps()
     parts={}
     palette=sorted({color for voxels in data.parts.values() for color in voxels.values()})
@@ -488,14 +489,17 @@ def godot_palette_record(kit):
             raw.extend((x+64,y+64,z+64,palette_ids[color]))
         packed=base64.b64encode(zlib.compress(raw,9)).decode('ascii')
         parts[part]=(len(raw),packed)
-    return palette,parts
+    return palette,parts,rig
 
 
-def write_godot_data(output):
+def write_godot_data(output,kits=PLAYABLE,race='Human'):
     lines=['extends RefCounted','','# Generated from build_meridian_pixels.py. Each part stores x, y, z and palette index.','const MODELS := {']
-    for kit in PLAYABLE:
-        palette,parts=godot_palette_record(kit)
+    for kit in kits:
+        palette,parts,rig=godot_palette_record(kit,race)
         lines.append(f'\t&"{kit}": {{')
+        if kits==CLASSES:
+            leg_width=4 if race in ('Dwarf','Half_Orc') else 3
+            lines.append(f'\t\t"rig": Vector3i({rig[0]}, {rig[3]}, {leg_width}),')
         lines.append('\t\t"palette": ['+', '.join('"'+c+'"' for c in palette)+'],')
         lines.append('\t\t"parts": {')
         for name,(size,encoded) in parts.items():
@@ -529,6 +533,10 @@ def export_model(name,kit,race,stage,output,asset_material):
 def main(output, flags):
     global floor_material,label_material
     output.mkdir(parents=True,exist_ok=True)
+    if '--creator-data' in flags:
+        for race in RACES:
+            write_godot_data(output/f'{race.lower()}.gd',CLASSES,race)
+        return
     write_godot_data(output/'pixel_cast_data.gd')
     if '--data-only' in flags:
         return

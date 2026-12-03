@@ -1,6 +1,7 @@
 extends Node3D
 
 const Zone := preload("res://scenes/world/world_zone.gd")
+const CharacterProfile := preload("res://core/character_profile.gd")
 const DepartureIntro := preload("res://scenes/world/departure_intro.gd")
 const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
 const Ashhaven := preload("res://scenes/world/ashhaven_courtyard.tscn")
@@ -34,6 +35,7 @@ var transitioning := false
 var departure_intro_seen := false
 var observatory_progress := ObservatoryProgress.new()
 var discovered_landmarks: Dictionary[StringName, bool] = {}
+var character_profile: CharacterProfile
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func _attach(scene: PackedScene, arrival: StringName, zoom: float) -> void:
 	zone = scene.instantiate() as Zone
 	zone.discovered_landmarks = discovered_landmarks
 	zone.observatory_progress = observatory_progress
+	zone.configure_character(character_profile)
 	zone.set_entry(arrival)
 	zone.get_node("IsometricCamera").size = zoom
 	zone.travel_requested.connect(_transition_to, CONNECT_DEFERRED)

@@ -77,3 +77,27 @@ HM_OBSERVATORY_SANCTUM_READY,Approach the lens to learn what the watch saw.,"П�
 HM_OBSERVATORY_LENS,The Meridian Lens,Линза Меридиана
 HM_OBSERVATORY_LENS_NOTE,A silver current runs beneath Dusk Basin. At its centre the lens shows a door seen from the other side.,Под Низиной течёт серебристый поток. В его центре линза показывает дверь — вид с обратной стороны.
 HM_GUARD_ARCHIVE_LOCKED,The side passage opens with the three seals in the Archive.,Боковой ход открывается тремя печатями в Архиве.
+HM_CREATOR_TITLE,Create a character,Создание героя
+HM_CREATOR_RACE,Ancestry,Раса
+HM_CREATOR_CLASS,Class,Класс
+HM_CREATOR_HUMAN,Human,Человек
+HM_CREATOR_ELF,Elf,Эльф
+HM_CREATOR_DWARF,Dwarf,Дворф
+HM_CREATOR_HALF_ORC,Half-orc,Полуорк
+HM_CREATOR_VEILBORN,Veilborn,Дитя Завесы
+HM_CREATOR_FIGHTER,Fighter,Воин
+HM_CREATOR_ROGUE,Rogue,Плут
+HM_CREATOR_WIZARD,Wizard,Маг
+HM_CREATOR_CLERIC,Cleric,Жрец
+HM_CREATOR_RANGER,Ranger,Следопыт
+HM_CREATOR_DESC_FIGHTER,Heavy armor and a shield let the fighter hold the front line.,Тяжёлый доспех и щит помогают воину держать передовую.
+HM_CREATOR_DESC_ROGUE,The rogue strikes with twin daggers and acts early in a fight.,Плут бьёт парными кинжалами и быстрее вступает в бой.
+HM_CREATOR_DESC_WIZARD,An arcane staff and a spellbook. The fragile wizard relies on a strong attack.,Посох и книга заклинаний. Маг полагается на сильную атаку и носит лёгкую защиту.
+HM_CREATOR_DESC_CLERIC,The cleric wears sturdy armor and fights with a blessed mace.,Жрец носит крепкий доспех и сражается освящённой булавой.
+HM_CREATOR_DESC_RANGER,Light armor and a bow are the tools of a wilderness scout.,Лёгкий доспех и лук — снаряжение разведчика пограничья.
+HM_CREATOR_COMBINATION,%s · %s,%s · %s
+HM_CREATOR_STATS,%d HP     /     %d AC     /     +%d Attack,%d ОЗ     /     %d КБ     /     +%d к атаке
+HM_CREATOR_ROTATE_LEFT,Rotate left,Повернуть влево
+HM_CREATOR_ROTATE_RIGHT,Rotate right,Повернуть вправо
+HM_CREATOR_DESTINATION,Starting location · Ashhaven,Стартовая локация · Пепельная пристань
+HM_CREATOR_START,Begin the journey  →,Начать путешествие  →

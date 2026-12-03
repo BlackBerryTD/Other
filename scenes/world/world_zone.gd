@@ -3,6 +3,7 @@ extends Node3D
 signal travel_requested(destination: StringName, arrival: StringName)
 
 const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
+const CharacterProfile := preload("res://core/character_profile.gd")
 const Passage := preload("res://scenes/world/world_passage.gd")
 const MAX_SNAP_DISTANCE := 0.85
 
@@ -14,6 +15,7 @@ const MAX_SNAP_DISTANCE := 0.85
 var travel_locked := false
 var observatory_progress: ObservatoryProgress = ObservatoryProgress.new()
 var discovered_landmarks: Dictionary[StringName, bool] = {}
+var character_profile: CharacterProfile
 
 
 func _ready() -> void:
@@ -27,6 +29,13 @@ func set_entry(marker: StringName) -> void:
 	if not marker.is_empty():
 		var entry := get_node(NodePath("Entries/" + String(marker))) as Marker3D
 		$Wanderer.position = entry.position
+
+
+func configure_character(profile: CharacterProfile) -> void:
+	character_profile = profile
+	if profile != null:
+		$Wanderer/Visuals.character_race = profile.race
+		$Wanderer/Visuals.character_role = profile.role
 
 
 func lock_travel(locked: bool) -> void:

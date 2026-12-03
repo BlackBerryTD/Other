@@ -6,6 +6,7 @@ signal finished(won: bool)
 const Board := preload("res://scenes/combat/combat_board.gd")
 const Grid := preload("res://scenes/world/tactical_grid.gd")
 const Dice := preload("res://core/rules/dice_rules.gd")
+const CharacterProfile := preload("res://core/character_profile.gd")
 
 const MOVE_LIMIT := 6
 const HERO_MAX_HP := 20
@@ -26,6 +27,7 @@ var busy := false
 var action_available := false
 var movement_left := 0
 var hero_hp := HERO_MAX_HP
+var hero_max_hp := HERO_MAX_HP
 var enemy_hp := ENEMY_MAX_HP
 var round_number := 0
 var hero_initiative := 0
@@ -34,6 +36,9 @@ var hero_cell := Board.INVALID
 var enemy_cell := Board.INVALID
 
 var _hero: CharacterBody3D
+var _hero_armor := 12
+var _hero_ability := 16
+var _hero_die := 8
 var _entry_position := Vector3.ZERO
 var _board := Board.new()
 var _rng := RandomNumberGenerator.new()
@@ -43,7 +48,7 @@ var _paths: Dictionary = {}
 var _log: Array[Dictionary] = []
 
 
-func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) -> bool:
+func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID, profile: CharacterProfile = null) -> bool:
 	if active:
 		return false
 	_board.build(space, map)
@@ -68,12 +73,17 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	_hero.get_node("Visuals").set_combat_pose(true)
 	_enemy.get_node("Visuals").set_combat_pose(true)
 	_face_opponents()
-	hero_hp = HERO_MAX_HP
+	var stats := profile.combat_stats() if profile != null else {}
+	hero_max_hp = stats.get("hp", HERO_MAX_HP)
+	_hero_armor = stats.get("armor", 12)
+	_hero_ability = stats.get("ability", 16)
+	_hero_die = stats.get("die", 8)
+	hero_hp = hero_max_hp
 	enemy_hp = enemy_max_hp
 	round_number = 1
 	_guarding = false
 	_log.clear()
-	hero_initiative = Dice.d20(_rng) + Dice.modifier(14)
+	hero_initiative = Dice.d20(_rng) + Dice.modifier(stats.get("dexterity", 14))
 	enemy_initiative = Dice.d20(_rng) + Dice.modifier(12)
 	_hero_first = hero_initiative >= enemy_initiative
 	active = true
@@ -231,12 +241,12 @@ func _strike(by_hero: bool) -> void:
 	attacker.get_node("Visuals").play_pose(&"attack")
 	var disadvantage := not by_hero and _guarding
 	var raw := Dice.d20(_rng, Dice.Mode.DISADVANTAGE if disadvantage else Dice.Mode.NORMAL)
-	var bonus := Dice.modifier(16) + Dice.proficiency(1) if by_hero else enemy_attack_bonus
-	var armor := 12 if by_hero else enemy_armor
+	var bonus := Dice.modifier(_hero_ability) + Dice.proficiency(1) if by_hero else enemy_attack_bonus
+	var armor := enemy_armor if by_hero else _hero_armor
 	if Dice.attack_hits(raw, bonus, armor):
 		defender.get_node("Visuals").play_pose(&"hit")
 		var critical := raw == 20
-		var damage := Dice.roll_damage(_rng, 1, 8 if by_hero else 6, 3 if by_hero else 1, critical)
+		var damage := Dice.roll_damage(_rng, 1, _hero_die if by_hero else 6, Dice.modifier(_hero_ability) if by_hero else 1, critical)
 		if by_hero:
 			enemy_hp = maxi(0, enemy_hp - damage)
 		else:

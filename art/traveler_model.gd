@@ -6,6 +6,9 @@ const PixelCast := preload("res://art/characters/pixel_cast_mesh.gd")
 @export var is_shade := false
 @export var guardian := false
 
+var character_race: StringName
+var character_role: StringName
+
 var _hips: Array[Node3D] = []
 var _knees: Array[Node3D] = []
 var _shoulders: Array[Node3D] = []
@@ -28,13 +31,18 @@ var _weapon: Node3D
 func _ready() -> void:
 	_last_position = global_position
 	var model_key: StringName = &"Bronze_Guardian" if guardian else (&"Breakwater_Shade" if is_shade else &"Wanderer")
-	var parts := PixelCast.model(model_key)
 	var height := 44 if is_shade or guardian else 42
+	var width := 7 if guardian else 6
+	var leg_width := 4 if guardian else 3
+	if not character_race.is_empty():
+		var rig := PixelCast.character_rig(character_race, character_role)
+		height = rig.x
+		width = rig.y
+		leg_width = rig.z
+	var parts := PixelCast.model(model_key) if character_race.is_empty() else PixelCast.model(character_role, character_race)
 	var waist := roundi(height * 0.51)
 	var knee := roundi(waist * 0.51)
 	var shoulder := height - 11
-	var width := 7 if guardian else 6
-	var leg_width := 4 if guardian else 3
 	var meter := PixelCast.UNIT
 
 	_costume = _joint(self, Vector3.ZERO)
@@ -63,7 +71,8 @@ func _ready() -> void:
 		_mount(parts[&"cape"], _cloak)
 	if parts.has(&"sheath"):
 		_sheathed = _mount(parts[&"sheath"], _costume)
-	_weapon = _mount(parts[&"weapon"], _elbows[1])
+	if parts.has(&"weapon"):
+		_weapon = _mount(parts[&"weapon"], _elbows[0 if character_role == &"Ranger" else 1])
 	_update_weapon_visibility()
 
 

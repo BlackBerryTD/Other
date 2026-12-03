@@ -14,3 +14,10 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
 ```
 
 Аргумент `--data-only` после каталога делает только `pixel_cast_data.gd`. Этот файл копируется в `art/characters/` после замены моделей в игре. Аргумент `--preview-only` собирает сокращённый набор с дворфом-магом.
+
+Чтобы обновить все сочетания расы и класса для предпросмотра и игрового мира, из корня проекта соберите данные персонажей:
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python art/pixel_tools/build_meridian_pixels.py -- art/characters/creator --creator-data
+```
