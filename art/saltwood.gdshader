@@ -29,7 +29,8 @@ void fragment() {
 	vec2 point = axis.y > max(axis.x, axis.z) ? local_position.xz :
 		vec2(axis.x > axis.z ? local_position.z : local_position.x, local_position.y);
 	float shifted = point.x / spacing + 0.15;
-	float grain = noise_at(point * vec2(101.0, 2.2));
+	vec2 texel = (floor(point * 32.0) + 0.5) / 32.0;
+	float grain = noise_at(texel * vec2(59.0, 2.2));
 	float wear = noise_at(point * vec2(6.7, 3.2));
 	float fiber = sin(point.x * 91.0 + wear * 2.15 + grain * 2.6);
 	float groove = smoothstep(0.008, 0.028, min(fract(shifted), 1.0 - fract(shifted)));

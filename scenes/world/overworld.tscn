@@ -1,12 +1,29 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/world/overworld.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/world/departure_intro.tscn" id="2"]
+
+[ext_resource type="Shader" path="res://art/pixel_world.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="world_pixels"]
+shader = ExtResource("3")
 
 [node name="Overworld" type="Node3D"]
 script = ExtResource("1")
 
 [node name="Areas" type="Node3D" parent="."]
+
+[node name="WorldPixels" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="ColorPass" type="ColorRect" parent="WorldPixels"]
+material = SubResource("world_pixels")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Transition" type="CanvasLayer" parent="."]
 layer = 10

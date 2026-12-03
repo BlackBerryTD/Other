@@ -57,9 +57,10 @@ float relief(vec2 point) {
 
 void fragment() {
 	vec2 p = surface_coords(world_position, world_normal);
+	vec2 texel = (floor(p * 24.0) + 0.5) / 24.0;
 	float low = noise_at(p * 1.5);
-	float chips = noise_at(p * 12.0);
-	float grain = noise_at(p * 56.0);
+	float chips = noise_at(texel * 12.0);
+	float grain = noise_at(texel * 38.0);
 	float level = relief(p);
 	float growth = smoothstep(0.57, 0.85, low * 0.79 + chips * 0.21) * moss;
 	float damp = smoothstep(0.31, 0.70, noise_at(p * 0.47 + 7.0) + chips * 0.16) * dampness;
@@ -71,7 +72,7 @@ void fragment() {
 	ROUGHNESS = mix(0.93, 0.20, damp * mix(1.0, face, paving));
 	SPECULAR = 0.44;
 	// Follow the local surface gradient so joints catch grazing lantern light.
-	float height = (level * paving * 0.034 + chips * 0.010 + grain * 0.0014);
+	float height = (level * paving * 0.034 + noise_at(p * 12.0) * 0.010);
 	vec3 du = dFdx(VERTEX);
 	vec3 dv = dFdy(VERTEX);
 	vec3 u_axis = cross(dv, NORMAL);

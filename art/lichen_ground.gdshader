@@ -30,7 +30,8 @@ void fragment() {
 	vec2 p = world_position.xz;
 	float broad = terrain_noise(p * 0.40);
 	float lumps = terrain_noise(p * 3.75);
-	float fine = terrain_noise(p * 19.0);
+	vec2 texel = (floor(p * 19.0) + 0.5) / 19.0;
+	float fine = terrain_noise(texel * 17.0);
 	float detail = broad * 0.29 + lumps * 0.49 + fine * 0.22;
 	vec3 meadow = mix(base.rgb, fleck.rgb, smoothstep(0.18, 0.86, detail));
 	float loam = smoothstep(0.57, 0.83, terrain_noise(p * 0.60 + 19.0) * 0.59 + lumps * 0.41);
