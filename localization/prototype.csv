@@ -10,20 +10,20 @@ HM_SUPPLIES,Supply crate,Ящик с припасами
 HM_LANTERN,Harbor lantern,Портовый фонарь
 HM_BATTLE_NO_SPACE,Choose an open spot for the duel.,Для поединка нужно открытое место.
 HM_BATTLE_HERO_TURN,Your turn,Ваш ход
-HM_BATTLE_ENEMY_TURN,The Breakwater Shade takes its turn,Ход Тени волнолома
-HM_BATTLE_SUMMARY,Round %d   ·   Hero %d/%d HP   ·   Shade %d/%d HP,Раунд %d   ·   Герой %d/%d ОЗ   ·   Тень %d/%d ОЗ
-HM_BATTLE_INITIATIVE,Initiative   ·   Hero %d   ·   Shade %d,Инициатива   ·   Герой %d   ·   Тень %d
+HM_BATTLE_ENEMY_TURN,Turn · %s,Ход · %s
+HM_BATTLE_SUMMARY,Round %d   ·   Hero %d/%d HP   ·   %s %d/%d HP,Раунд %d   ·   Герой %d/%d ОЗ   ·   %s %d/%d ОЗ
+HM_BATTLE_INITIATIVE,Initiative   ·   Hero %d   ·   %s %d,Инициатива   ·   Герой %d   ·   %s %d
 HM_BATTLE_RESOURCES,Steps left %d   ·   Action %s,Осталось шагов %d   ·   Действие %s
 HM_BATTLE_AVAILABLE,available,доступно
 HM_BATTLE_SPENT,spent,потрачено
 HM_BATTLE_CONTROLS,LMB Move / Attack   ·   R Guard   ·   Space End turn   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти / Атаковать   ·   R Защита   ·   Пробел Завершить ход   ·   Колесо Масштаб   ·   F English
-HM_BATTLE_ATTACK_BLOCKED,Move next to the Shade and use an available action.,Подойдите к Тени вплотную и используйте свободное действие.
+HM_BATTLE_ATTACK_BLOCKED,Move next to the opponent and use an available action.,Подойдите к противнику вплотную и используйте свободное действие.
 HM_BATTLE_MOVE_BLOCKED,Choose a highlighted green cell.,Выберите подсвеченную зелёную клетку.
-HM_BATTLE_GUARDED,You guard. The Shade attacks with disadvantage.,Вы встали в защиту. Тень атакует с помехой.
+HM_BATTLE_GUARDED,You guard. The next enemy attack has disadvantage.,Вы встали в защиту. Следующая атака противника проходит с помехой.
 HM_BATTLE_HERO_HIT,Hero hit · %d + %d vs AC %d · %d damage,Герой попал · %d + %d против КБ %d · %d урона
-HM_BATTLE_ENEMY_HIT,Shade hit · %d + %d vs AC %d · %d damage,Тень попала · %d + %d против КБ %d · %d урона
+HM_BATTLE_ENEMY_HIT,%s hit · %d + %d vs AC %d · %d damage,%s · попадание · %d + %d против КБ %d · %d урона
 HM_BATTLE_HERO_MISS,Hero missed · %d + %d vs AC %d,Герой промахнулся · %d + %d против КБ %d
-HM_BATTLE_ENEMY_MISS,Shade missed · %d + %d vs AC %d,Тень промахнулась · %d + %d против КБ %d
+HM_BATTLE_ENEMY_MISS,%s missed · %d + %d vs AC %d,%s · промах · %d + %d против КБ %d
 HM_BATTLE_CRITICAL,Critical hit · double damage dice,Критическое попадание · двойные кости урона
 HM_BATTLE_WON,The Shade disperses. Press T for a rematch.,Тень рассеялась. Нажмите T для нового поединка.
 HM_BATTLE_LOST,You recover at your starting point. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.
@@ -49,3 +49,31 @@ HM_OBSERVATORY_APPROACH_NOTE,"The gate bears the watch's spiral. Its wear sugges
 HM_OBSERVATORY_READY,Approach the brass rings to read the inscription.,Подойдите к латунным кольцам и прочтите надпись.
 HM_OBSERVATORY_ARMILLARY,The Brass Armillary,Латунная армиллярная сфера
 HM_OBSERVATORY_ARMILLARY_NOTE,"The outer ring tracks the stars. The inner ring has no constellations, only a map of lights beneath the Basin.","Внешнее кольцо отмечает звёзды. На внутреннем нет созвездий, только карта огней под Низиной."
+HM_BREAKWATER_SHADE,Shade,Тень
+HM_OBSERVATORY_FORK,Meridian Junction,Перекрёсток Меридиана
+HM_OBSERVATORY_FORK_READY,East to the guardian. North to the archive and its sealed passage.,На востоке — Страж. На севере — архив с запечатанным ходом.
+HM_OBSERVATORY_ARCHIVE,Archive of the Night Watch,Архив Ночного дозора
+HM_ARCHIVE_READY,Select the three seals in the order described in the inscription.,"Выберите три печати в порядке, указанном в надписи."
+HM_ARCHIVE_CLUE,First the companion of the night. Then its distant light. Last the light of day.,Сначала спутница ночи. Затем её далёкий огонь. Последним — дневное светило.
+HM_ARCHIVE_LOCKED,The passage is sealed. Read the inscription and use the three seals.,Ход запечатан. Прочтите надпись и выберите три печати.
+HM_ARCHIVE_OPEN,The seals are set. The side passage to the Guardian Hall is open.,Печати выставлены. Боковой проход к залу Стража открыт.
+HM_ARCHIVE_CORRECT,The seal stays lit. Select the next one.,Печать осталась гореть. Выберите следующую.
+HM_ARCHIVE_RESET,The seals went dark. Start the sequence again.,Печати погасли. Начните последовательность заново.
+HM_ARCHIVE_COUNT,Seals lit %d / %d,Зажжено печатей %d из %d
+HM_ARCHIVE_PASSAGE,Side passage,Боковой ход
+HM_ARCHIVE_SUN,Sun,Солнце
+HM_ARCHIVE_MOON,Moon,Луна
+HM_ARCHIVE_STAR,Star,Звезда
+HM_ARCHIVE_GUARDIAN,Guardian,Страж
+HM_OBSERVATORY_GUARD,Guardian Hall,Зал Стража
+HM_OBSERVATORY_GUARD_READY,Step into the hall to face the Bronze Guardian.,"Войдите в зал, чтобы сразиться с Бронзовым стражем."
+HM_OBSERVATORY_GUARD_CLEAR,The Bronze Guardian is down. The Reliquary is open.,Бронзовый страж повержен. Реликварий открыт.
+HM_OBSERVATORY_GUARD_LOCKED,Defeat the Bronze Guardian to open the Reliquary.,"Одолейте Бронзового стража, чтобы открыть Реликварий."
+HM_OBSERVATORY_GUARD_WON,The Bronze Guardian falls. The Reliquary is open.,Бронзовый страж повержен. Реликварий открыт.
+HM_OBSERVATORY_GUARD_LOST,You recover at the start of the battle. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.
+HM_GUARD_CONTROLS,LMB Walk   ·   RMB Cancel   ·   T Retry   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти   ·   ПКМ Отмена   ·   T Повторить бой   ·   Колесо Масштаб   ·   F English
+HM_OBSERVATORY_SANCTUM,Meridian Reliquary,Реликварий Меридиана
+HM_OBSERVATORY_SANCTUM_READY,Approach the lens to learn what the watch saw.,"Подойдите к линзе и узнайте, что видел дозор."
+HM_OBSERVATORY_LENS,The Meridian Lens,Линза Меридиана
+HM_OBSERVATORY_LENS_NOTE,A silver current runs beneath Dusk Basin. At its centre the lens shows a door seen from the other side.,Под Низиной течёт серебристый поток. В его центре линза показывает дверь — вид с обратной стороны.
+HM_GUARD_ARCHIVE_LOCKED,The side passage opens with the three seals in the Archive.,Боковой ход открывается тремя печатями в Архиве.

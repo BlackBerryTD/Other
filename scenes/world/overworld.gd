@@ -2,16 +2,25 @@ extends Node3D
 
 const Zone := preload("res://scenes/world/world_zone.gd")
 const DepartureIntro := preload("res://scenes/world/departure_intro.gd")
+const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
 const Ashhaven := preload("res://scenes/world/ashhaven_courtyard.tscn")
 const ROUTES := {
 	&"ashhaven": "res://scenes/world/ashhaven_courtyard.tscn",
 	&"basin": "res://scenes/world/dusk_basin.tscn",
 	&"observatory": "res://scenes/world/silent_observatory.tscn",
+	&"observatory_fork": "res://scenes/world/observatory/observatory_fork.tscn",
+	&"observatory_archive": "res://scenes/world/observatory/observatory_archive.tscn",
+	&"observatory_guard": "res://scenes/world/observatory/observatory_guard.tscn",
+	&"observatory_sanctum": "res://scenes/world/observatory/observatory_sanctum.tscn",
 }
 const TITLES := {
 	&"ashhaven": &"HM_COURTYARD",
 	&"basin": &"HM_BASIN",
 	&"observatory": &"HM_OBSERVATORY",
+	&"observatory_fork": &"HM_OBSERVATORY_FORK",
+	&"observatory_archive": &"HM_OBSERVATORY_ARCHIVE",
+	&"observatory_guard": &"HM_OBSERVATORY_GUARD",
+	&"observatory_sanctum": &"HM_OBSERVATORY_SANCTUM",
 }
 
 @onready var _areas: Node3D = $Areas
@@ -23,6 +32,7 @@ var current_zone: StringName = &"ashhaven"
 var zone: Zone
 var transitioning := false
 var departure_intro_seen := false
+var observatory_progress := ObservatoryProgress.new()
 var discovered_landmarks: Dictionary[StringName, bool] = {}
 
 
@@ -33,6 +43,7 @@ func _ready() -> void:
 func _attach(scene: PackedScene, arrival: StringName, zoom: float) -> void:
 	zone = scene.instantiate() as Zone
 	zone.discovered_landmarks = discovered_landmarks
+	zone.observatory_progress = observatory_progress
 	zone.set_entry(arrival)
 	zone.get_node("IsometricCamera").size = zoom
 	zone.travel_requested.connect(_transition_to, CONNECT_DEFERRED)

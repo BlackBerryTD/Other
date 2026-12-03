@@ -3,6 +3,12 @@ extends "res://scenes/world/world_zone.gd"
 const Grid := preload("res://scenes/world/tactical_grid.gd")
 const Encounter := preload("res://scenes/combat/courtyard_encounter.gd")
 
+@export var battle_title_key: StringName = &"HM_COURTYARD"
+@export var exploration_hint_key: StringName = &"HM_CONTROLS"
+@export var room_ready_key: StringName = &"HM_READY"
+@export var victory_key: StringName = &"HM_BATTLE_WON"
+@export var defeat_key: StringName = &"HM_BATTLE_LOST"
+
 @onready var grid: Grid = $TacticalGrid
 @onready var combat: Encounter = $Combat
 @onready var title_label: Label = $HUD/Site/Title
@@ -41,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_selected(null)
 				wanderer.call(&"stop")
 				destination.hide()
-				_set_status(&"HM_READY")
+				_set_status(room_ready_key)
 			MOUSE_BUTTON_WHEEL_UP:
 				camera.call(&"zoom_by", -1.5)
 			MOUSE_BUTTON_WHEEL_DOWN:
@@ -66,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 		_requested_combat = false
 		return
 	if _status == &"HM_PREPARING" and _navigation_ready():
-		_set_status(&"HM_READY")
+		_set_status(room_ready_key)
 
 	if _requested_combat and _navigation_ready():
 		_requested_combat = false
@@ -122,7 +128,7 @@ func _on_combat_changed() -> void:
 
 
 func _on_combat_finished(won: bool) -> void:
-	_set_status(&"HM_BATTLE_WON" if won else &"HM_BATTLE_LOST")
+	_set_status(victory_key if won else defeat_key)
 
 func _selectable(hit: Dictionary) -> StaticBody3D:
 	var body := hit.get("collider") as StaticBody3D
@@ -145,7 +151,7 @@ func _handle_pick(hit: Dictionary) -> void:
 
 func _on_arrived() -> void:
 	destination.hide()
-	_set_status(&"HM_READY")
+	_set_status(room_ready_key)
 
 func _set_hovered(body: StaticBody3D) -> void:
 	if _hovered == body:
@@ -172,16 +178,19 @@ func _set_status(key: StringName) -> void:
 	_refresh_text()
 
 func _refresh_text() -> void:
-	title_label.text = tr("HM_COURTYARD")
+	title_label.text = tr(battle_title_key)
+	var opponent := tr(combat.enemy_name_key)
 	status_label.text = tr(_status)
-	help_label.text = tr("HM_BATTLE_CONTROLS" if combat.active else "HM_CONTROLS")
+	if _status == &"HM_BATTLE_ENEMY_TURN":
+		status_label.text = status_label.text % opponent
+	help_label.text = tr(&"HM_BATTLE_CONTROLS" if combat.active else exploration_hint_key)
 	selection_label.visible = _selected != null
 	if _selected != null:
 		selection_label.text = tr(_selected.get_meta(&"selection_name"))
 	combat_label.visible = combat.round_number > 0
 	if combat_label.visible:
-		var summary := tr("HM_BATTLE_SUMMARY") % [combat.round_number, combat.hero_hp, Encounter.HERO_MAX_HP, combat.enemy_hp, Encounter.ENEMY_MAX_HP]
-		var initiative := tr("HM_BATTLE_INITIATIVE") % [combat.hero_initiative, combat.enemy_initiative]
+		var summary := tr("HM_BATTLE_SUMMARY") % [combat.round_number, combat.hero_hp, Encounter.HERO_MAX_HP, opponent, combat.enemy_hp, combat.enemy_max_hp]
+		var initiative := tr("HM_BATTLE_INITIATIVE") % [combat.hero_initiative, opponent, combat.enemy_initiative]
 		var turn := ""
 		if combat.active and combat.player_turn:
 			var action := tr("HM_BATTLE_AVAILABLE" if combat.action_available else "HM_BATTLE_SPENT")

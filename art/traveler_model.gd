@@ -3,6 +3,7 @@ extends Node3D
 const Shape := preload("res://art/geometry.gd")
 
 @export var is_shade := false
+@export var guardian := false
 var _feet: Array[Node3D] = []
 var _arms: Array[Node3D] = []
 var _last_position: Vector3
@@ -27,6 +28,25 @@ func _ready() -> void:
 	add_child(_costume)
 	_build_body()
 	_build_hood()
+	if guardian:
+		_build_guardian_armor()
+
+
+func _build_guardian_armor() -> void:
+	var copper := Shape.material(Color("#9e8760"), 0.53, 0.55)
+	var enamel := Shape.material(Color("#41605e"), 0.48, 0.43)
+	var lens := Shape.material(Color("#9ae3cb"), 0.37, 0.13)
+	lens.emission_enabled = true
+	lens.emission = Color("#589582")
+	lens.emission_energy_multiplier = 0.75
+	Shape.box(_costume, Vector3(0, 1.18, -0.16), Vector3(0.39, 0.44, 0.15), enamel)
+	Shape.ring(_costume, Vector3(0, 1.21, -0.255), 0.17, 0.047, copper, Vector3(PI / 2.0, 0, 0))
+	Shape.sphere(_costume, Vector3(0, 1.21, -0.28), Vector3(0.12, 0.12, 0.068), lens)
+	for side: float in [-1, 1]:
+		Shape.box(_costume, Vector3(side * 0.32, 1.38, 0.015), Vector3(0.27, 0.113, 0.28), copper).rotation.z = -side * 0.20
+		Shape.rod(_costume, Vector3(side * 0.13, 1.73, -0.13), Vector3(side * 0.23, 2.08, -0.10), 0.043, copper)
+	Shape.rod(_arms[1], Vector3(0.07, -0.82, -0.16), Vector3(0.06, 0.34, -0.20), 0.026, copper)
+	Shape.ring(_arms[1], Vector3(0.06, 0.35, -0.20), 0.13, 0.037, copper, Vector3(PI / 2.0, 0, 0))
 
 
 func _process(delta: float) -> void:

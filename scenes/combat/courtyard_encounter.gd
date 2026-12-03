@@ -11,6 +11,12 @@ const MOVE_LIMIT := 6
 const HERO_MAX_HP := 20
 const ENEMY_MAX_HP := 15
 
+@export var enemy_name_key: StringName = &"HM_BREAKWATER_SHADE"
+@export var enemy_max_hp := ENEMY_MAX_HP
+@export var enemy_armor := 14
+@export var enemy_attack_bonus := 3
+@export var preferred_spawn: Marker3D
+
 @onready var _enemy: Node3D = $BreakwaterShade
 @onready var enemy_target: Area3D = $BreakwaterShade/Target
 
@@ -45,15 +51,7 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	if start == Board.INVALID:
 		return false
 
-	# Prefer a spawn four steps away on the same connected part of the courtyard.
-	var candidates := _board.reachable(start, Board.INVALID, 4)
-	var spawn := Board.INVALID
-	var distance := 1
-	for cell: Vector2i in candidates:
-		var path: Array = candidates[cell]
-		if path.size() > distance:
-			spawn = cell
-			distance = path.size()
+	var spawn := _enemy_spawn(start)
 	if spawn == Board.INVALID:
 		return false
 
@@ -69,7 +67,7 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	_enemy.show()
 	_face_opponents()
 	hero_hp = HERO_MAX_HP
-	enemy_hp = ENEMY_MAX_HP
+	enemy_hp = enemy_max_hp
 	round_number = 1
 	_guarding = false
 	_log.clear()
@@ -79,6 +77,23 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID) ->
 	active = true
 	_start_turn(_hero_first)
 	return true
+
+
+func _enemy_spawn(start: Vector2i) -> Vector2i:
+	if preferred_spawn != null:
+		var preferred := _board.closest_cell(preferred_spawn.global_position)
+		if preferred != start and _board.reachable(start, Board.INVALID, Grid.COLUMNS * Grid.ROWS).has(preferred):
+			return preferred
+
+	var paths := _board.reachable(start, Board.INVALID, 4)
+	var farthest := Board.INVALID
+	var distance := 1
+	for cell: Vector2i in paths:
+		var path: Array = paths[cell]
+		if path.size() > distance:
+			farthest = cell
+			distance = path.size()
+	return farthest
 
 
 func move_to(cell: Vector2i) -> void:
@@ -130,7 +145,9 @@ func log_text() -> String:
 	var lines := PackedStringArray()
 	for entry in _log:
 		var line := tr(entry.key)
-		var values: Array = entry.values
+		var values: Array = entry.values.duplicate()
+		if entry.key in [&"HM_BATTLE_ENEMY_HIT", &"HM_BATTLE_ENEMY_MISS"]:
+			values.push_front(tr(enemy_name_key))
 		lines.append(line if values.is_empty() else line % values)
 	return "\n".join(lines)
 
@@ -207,8 +224,8 @@ func _refresh_paths() -> void:
 func _strike(by_hero: bool) -> void:
 	var disadvantage := not by_hero and _guarding
 	var raw := Dice.d20(_rng, Dice.Mode.DISADVANTAGE if disadvantage else Dice.Mode.NORMAL)
-	var bonus := Dice.modifier(16) + Dice.proficiency(1) if by_hero else 3
-	var armor := 12 if by_hero else 14
+	var bonus := Dice.modifier(16) + Dice.proficiency(1) if by_hero else enemy_attack_bonus
+	var armor := 12 if by_hero else enemy_armor
 	if Dice.attack_hits(raw, bonus, armor):
 		var critical := raw == 20
 		var damage := Dice.roll_damage(_rng, 1, 8 if by_hero else 6, 3 if by_hero else 1, critical)

@@ -2,6 +2,7 @@ extends Node3D
 
 signal travel_requested(destination: StringName, arrival: StringName)
 
+const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
 const Passage := preload("res://scenes/world/world_passage.gd")
 const MAX_SNAP_DISTANCE := 0.85
 
@@ -11,6 +12,7 @@ const MAX_SNAP_DISTANCE := 0.85
 @onready var destination: MeshInstance3D = $Destination
 
 var travel_locked := false
+var observatory_progress: ObservatoryProgress = ObservatoryProgress.new()
 var discovered_landmarks: Dictionary[StringName, bool] = {}
 
 
@@ -44,10 +46,10 @@ func _on_passage_crossed(next_zone: StringName, arrival: StringName) -> void:
 		travel_requested.emit(next_zone, arrival)
 
 
-func _pick(screen_position: Vector2, pick_enemy: bool = false) -> Dictionary:
+func _pick(screen_position: Vector2, pick_enemy: bool = false, extra_mask: int = 0) -> Dictionary:
 	var origin := camera.project_ray_origin(screen_position)
 	var end := origin + camera.project_ray_normal(screen_position) * 150.0
-	var mask := 3 | (16 if pick_enemy else 8)
+	var mask := 3 | (16 if pick_enemy else 8) | extra_mask
 	var query := PhysicsRayQueryParameters3D.create(origin, end, mask)
 	query.collide_with_areas = true
 	return get_world_3d().direct_space_state.intersect_ray(query)

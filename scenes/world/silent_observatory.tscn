@@ -103,7 +103,7 @@ size = Vector3(20, 0.6, 13)
 size = Vector3(20, 1.8, 0.65)
 
 [sub_resource type="BoxShape3D" id="short_wall"]
-size = Vector3(0.75, 2.4, 12.4)
+size = Vector3(0.75, 2.4, 4.30)
 
 [sub_resource type="BoxShape3D" id="pedestal_collision"]
 size = Vector3(2.5, 1.05, 2.5)
@@ -156,7 +156,7 @@ scale = Vector3(20, 1.8, 0.65)
 mesh = SubResource("block_stone")
 
 [node name="EastWall" type="StaticBody3D" parent="NavigationRegion"]
-position = Vector3(9.62, 1.2, 0)
+position = Vector3(9.62, 1.2, -4.13)
 collision_mask = 0
 
 [node name="Collision" type="CollisionShape3D" parent="NavigationRegion/EastWall"]
@@ -164,7 +164,19 @@ shape = SubResource("short_wall")
 
 [node name="Stonework" type="MeshInstance3D" parent="NavigationRegion/EastWall"]
 position = Vector3(0, 0, 0)
-scale = Vector3(0.75, 2.4, 12.4)
+scale = Vector3(0.75, 2.4, 4.30)
+mesh = SubResource("block_stone")
+
+[node name="EastWallSouth" type="StaticBody3D" parent="NavigationRegion"]
+position = Vector3(9.62, 1.2, 4.13)
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="NavigationRegion/EastWallSouth"]
+shape = SubResource("short_wall")
+
+[node name="Stonework" type="MeshInstance3D" parent="NavigationRegion/EastWallSouth"]
+position = Vector3(0, 0, 0)
+scale = Vector3(0.75, 2.4, 4.30)
 mesh = SubResource("block_stone")
 
 [node name="Dais" type="StaticBody3D" parent="NavigationRegion"]
@@ -184,9 +196,19 @@ scale = Vector3(20, 0.16, 0.85)
 mesh = SubResource("block_slate")
 
 [node name="EastCornice" type="MeshInstance3D" parent="NavigationRegion"]
-position = Vector3(9.62, 2.45, 0)
-scale = Vector3(0.93, 0.18, 12.4)
+position = Vector3(9.62, 2.45, -4.13)
+scale = Vector3(0.93, 0.18, 4.30)
 mesh = SubResource("block_slate")
+
+[node name="EastCorniceSouth" type="MeshInstance3D" parent="NavigationRegion"]
+position = Vector3(9.62, 2.45, 4.13)
+scale = Vector3(0.93, 0.18, 4.30)
+mesh = SubResource("block_slate")
+
+[node name="DoorLintel" type="MeshInstance3D" parent="NavigationRegion"]
+position = Vector3(9.62, 2.83, 0)
+scale = Vector3(0.93, 0.57, 4.35)
+mesh = SubResource("block_stone")
 
 [node name="Buttress1" type="MeshInstance3D" parent="NavigationRegion"]
 position = Vector3(-8.6, 1.2, -5.85)
@@ -255,16 +277,6 @@ mesh = SubResource("block_slate")
 
 [node name="EastPanelBar2" type="MeshInstance3D" parent="NavigationRegion"]
 position = Vector3(9.13, 1.25, -2.2)
-scale = Vector3(0.07, 0.08, 1.13)
-mesh = SubResource("block_inlay")
-
-[node name="EastPanel3" type="MeshInstance3D" parent="NavigationRegion"]
-position = Vector3(9.22, 1.24, 0)
-scale = Vector3(0.14, 1.61, 1.52)
-mesh = SubResource("block_slate")
-
-[node name="EastPanelBar3" type="MeshInstance3D" parent="NavigationRegion"]
-position = Vector3(9.13, 1.25, 0)
 scale = Vector3(0.07, 0.08, 1.13)
 mesh = SubResource("block_inlay")
 
@@ -437,10 +449,21 @@ destination = &"basin"
 arrival = &"FromObservatory"
 sign_key = &"HM_RETURN_TO_BASIN"
 
+[node name="ToFork" parent="." instance=ExtResource("5")]
+position = Vector3(8.68, 0, 0)
+destination = &"observatory_fork"
+arrival = &"FromEntry"
+sign_key = &"HM_OBSERVATORY_FORK"
+sign_height = 2.98
+sign_unoccluded = true
+
 [node name="Entries" type="Node3D" parent="."]
 
 [node name="FromBasin" type="Marker3D" parent="Entries"]
 position = Vector3(-6, 0.025, 0)
+
+[node name="FromFork" type="Marker3D" parent="Entries"]
+position = Vector3(6.7, 0.025, 0)
 
 [node name="Landmarks" type="Node3D" parent="."]
 

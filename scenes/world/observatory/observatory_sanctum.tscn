@@ -1,0 +1,36 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_room.tscn" id="room"]
+[ext_resource type="Script" path="res://scenes/world/exploration_zone.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="passage"]
+
+[node name="ObservatorySanctum" instance=ExtResource("room")]
+script = ExtResource("logic")
+title_key = &"HM_OBSERVATORY_SANCTUM"
+ready_key = &"HM_OBSERVATORY_SANCTUM_READY"
+observations = Dictionary[StringName, StringName]({
+&"HM_OBSERVATORY_LENS": &"HM_OBSERVATORY_LENS_NOTE"
+})
+
+[node name="NavigationRegion" parent="." index="2"]
+layout = 3
+
+[node name="FromGuard" type="Marker3D" parent="Entries"]
+position = Vector3(-8.1, 0.025, 0)
+
+[node name="ToGuard" parent="." instance=ExtResource("passage")]
+position = Vector3(-10.16, 0, 0)
+destination = &"observatory_guard"
+arrival = &"FromSanctum"
+sign_key = &"HM_OBSERVATORY_GUARD"
+sign_unoccluded = true
+
+
+[node name="Lens" type="Label3D" parent="Landmarks"]
+position = Vector3(3.55, 2.48, 0.0)
+text = "HM_OBSERVATORY_LENS"
+billboard = 1
+pixel_size = 0.011
+font_size = 34
+outline_size = 8
+modulate = Color(0.78, 0.92, 0.86, 1)

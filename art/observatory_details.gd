@@ -29,7 +29,7 @@ func _ready() -> void:
 		Shape.box(self, foot + Vector3.UP * 0.18, Vector3(0.78, 0.36, 0.78), _stone)
 		Shape.cylinder(self, foot + Vector3.UP * 1.05, 0.32, 0.2, 0.24, _bronze, 8)
 		Shape.cylinder(self, foot + Vector3.UP * 1.30, 0.05, 0.16, 0.30, _glass, 6)
-	var mural := Vector3(9.16, 1.32, 0)
+	var mural := Vector3(9.16, 1.32, -4.08)
 	Shape.ring(self, mural, 0.78, 0.044, _bronze, Vector3(0, 0, PI / 2.0))
 	for star: Vector2 in [Vector2(-0.55, 0.04), Vector2(-0.25, 0.38), Vector2(0.1, 0.27), Vector2(0.38, -0.29), Vector2(0.54, 0.10)]:
 		Shape.sphere(self, mural + Vector3(-0.07, star.y, star.x), Vector3(0.075, 0.075, 0.075), _glass)

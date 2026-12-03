@@ -1,0 +1,110 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_room.tscn" id="room"]
+[ext_resource type="Script" path="res://scenes/world/observatory/observatory_archive.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="passage"]
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_passage.tscn" id="locked"]
+
+[sub_resource type="BoxShape3D" id="seal"]
+size = Vector3(1.40, 2.20, 1.45)
+
+[node name="ObservatoryArchive" instance=ExtResource("room")]
+script = ExtResource("logic")
+title_key = &"HM_OBSERVATORY_ARCHIVE"
+ready_key = &"HM_ARCHIVE_READY"
+
+[node name="NavigationRegion" parent="." index="2"]
+layout = 1
+
+[node name="FromFork" type="Marker3D" parent="Entries"]
+position = Vector3(-8.1, 0.025, 0)
+
+[node name="FromGuard" type="Marker3D" parent="Entries"]
+position = Vector3(-3.25, 0.025, -5.25)
+
+[node name="ToFork" parent="." instance=ExtResource("passage")]
+position = Vector3(-10.16, 0, 0)
+destination = &"observatory_fork"
+arrival = &"FromArchive"
+sign_key = &"HM_OBSERVATORY_FORK"
+sign_unoccluded = true
+
+[node name="ToGuard" parent="." instance=ExtResource("locked")]
+position = Vector3(-3.25, 0, -7.42)
+rotation_degrees = Vector3(0, 90, 0)
+destination = &"observatory_guard"
+arrival = &"FromArchive"
+sign_key = &"HM_ARCHIVE_PASSAGE"
+sign_unoccluded = true
+sign_height = 2.85
+
+[node name="Seals" type="Node3D" parent="."]
+
+[node name="Sun" type="Area3D" parent="Seals"]
+position = Vector3(-4.5, 0, -3.84)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/label_key = &"HM_ARCHIVE_SUN"
+
+[node name="Shape" type="CollisionShape3D" parent="Seals/Sun"]
+position = Vector3(0, 1.11, 0)
+shape = SubResource("seal")
+
+[node name="Approach" type="Marker3D" parent="Seals/Sun"]
+position = Vector3(0, 0.025, 1.63)
+
+[node name="Sign" type="Label3D" parent="Seals/Sun"]
+position = Vector3(0, 2.11, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 34
+outline_size = 9
+
+[node name="Moon" type="Area3D" parent="Seals"]
+position = Vector3(0, 0, -3.84)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/label_key = &"HM_ARCHIVE_MOON"
+
+[node name="Shape" type="CollisionShape3D" parent="Seals/Moon"]
+position = Vector3(0, 1.11, 0)
+shape = SubResource("seal")
+
+[node name="Approach" type="Marker3D" parent="Seals/Moon"]
+position = Vector3(0, 0.025, 1.63)
+
+[node name="Sign" type="Label3D" parent="Seals/Moon"]
+position = Vector3(0, 2.11, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 34
+outline_size = 9
+
+[node name="Star" type="Area3D" parent="Seals"]
+position = Vector3(4.5, 0, -3.84)
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = false
+metadata/label_key = &"HM_ARCHIVE_STAR"
+
+[node name="Shape" type="CollisionShape3D" parent="Seals/Star"]
+position = Vector3(0, 1.11, 0)
+shape = SubResource("seal")
+
+[node name="Approach" type="Marker3D" parent="Seals/Star"]
+position = Vector3(0, 0.025, 1.63)
+
+[node name="Sign" type="Label3D" parent="Seals/Star"]
+position = Vector3(0, 2.11, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 34
+outline_size = 9

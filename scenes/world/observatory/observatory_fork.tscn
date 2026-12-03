@@ -1,0 +1,46 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_room.tscn" id="room"]
+[ext_resource type="Script" path="res://scenes/world/exploration_zone.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="passage"]
+
+[node name="ObservatoryFork" instance=ExtResource("room")]
+script = ExtResource("logic")
+title_key = &"HM_OBSERVATORY_FORK"
+ready_key = &"HM_OBSERVATORY_FORK_READY"
+
+[node name="NavigationRegion" parent="." index="2"]
+layout = 0
+
+[node name="FromEntry" type="Marker3D" parent="Entries"]
+position = Vector3(-8.1, 0.025, 0)
+
+[node name="FromGuard" type="Marker3D" parent="Entries"]
+position = Vector3(8.1, 0.025, 0)
+
+[node name="FromArchive" type="Marker3D" parent="Entries"]
+position = Vector3(-1, 0.025, -5.3)
+
+[node name="ToEntry" parent="." instance=ExtResource("passage")]
+position = Vector3(-10.16, 0, 0)
+destination = &"observatory"
+arrival = &"FromFork"
+sign_key = &"HM_OBSERVATORY_VESTIBULE"
+sign_unoccluded = true
+
+[node name="ToGuard" parent="." instance=ExtResource("passage")]
+position = Vector3(10.16, 0, 0)
+destination = &"observatory_guard"
+arrival = &"FromFork"
+sign_key = &"HM_OBSERVATORY_GUARD"
+sign_unoccluded = true
+sign_height = 2.85
+
+[node name="ToArchive" parent="." instance=ExtResource("passage")]
+position = Vector3(-1, 0, -7.42)
+rotation_degrees = Vector3(0, 90, 0)
+destination = &"observatory_archive"
+arrival = &"FromFork"
+sign_key = &"HM_OBSERVATORY_ARCHIVE"
+sign_unoccluded = true
+sign_height = 2.85

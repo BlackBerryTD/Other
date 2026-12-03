@@ -1,0 +1,73 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_room.tscn" id="room"]
+[ext_resource type="Script" path="res://scenes/world/observatory/observatory_guard.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="passage"]
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_passage.tscn" id="locked"]
+[ext_resource type="Script" path="res://scenes/world/tactical_grid.gd" id="grid"]
+[ext_resource type="PackedScene" path="res://scenes/world/observatory/observatory_guardian.tscn" id="guardian"]
+
+[node name="ObservatoryGuard" instance=ExtResource("room")]
+script = ExtResource("logic")
+battle_title_key = &"HM_OBSERVATORY_GUARD"
+exploration_hint_key = &"HM_GUARD_CONTROLS"
+room_ready_key = &"HM_OBSERVATORY_GUARD_READY"
+victory_key = &"HM_OBSERVATORY_GUARD_WON"
+defeat_key = &"HM_OBSERVATORY_GUARD_LOST"
+
+[node name="NavigationRegion" parent="." index="2"]
+layout = 2
+
+[node name="FromFork" type="Marker3D" parent="Entries"]
+position = Vector3(-8.1, 0.025, 0)
+
+[node name="FromArchive" type="Marker3D" parent="Entries"]
+position = Vector3(-3.25, 0.025, -5.75)
+
+[node name="FromSanctum" type="Marker3D" parent="Entries"]
+position = Vector3(8.05, 0.025, 0)
+
+[node name="ToFork" parent="." instance=ExtResource("passage")]
+position = Vector3(-10.16, 0, 0)
+destination = &"observatory_fork"
+arrival = &"FromGuard"
+sign_key = &"HM_OBSERVATORY_FORK"
+sign_unoccluded = true
+
+[node name="ToArchive" parent="." instance=ExtResource("locked")]
+position = Vector3(-3.25, 0, -7.42)
+rotation_degrees = Vector3(0, 90, 0)
+destination = &"observatory_archive"
+arrival = &"FromGuard"
+sign_key = &"HM_OBSERVATORY_ARCHIVE"
+sign_unoccluded = true
+sign_height = 2.85
+
+[node name="ToSanctum" parent="." instance=ExtResource("locked")]
+position = Vector3(10.16, 0, 0)
+destination = &"observatory_sanctum"
+arrival = &"FromGuard"
+sign_key = &"HM_OBSERVATORY_SANCTUM"
+sign_unoccluded = true
+sign_height = 2.85
+
+
+[node name="GuardianSpawn" type="Marker3D" parent="."]
+position = Vector3(4.5, 0.025, 0.75)
+
+[node name="TacticalGrid" type="Node3D" parent="."]
+script = ExtResource("grid")
+
+[node name="Combat" parent="." node_paths=PackedStringArray("preferred_spawn") instance=ExtResource("guardian")]
+preferred_spawn = NodePath("../GuardianSpawn")
+
+[node name="Selection" type="Label" parent="HUD"]
+visible = false
+
+[node name="Combat" type="Label" parent="HUD"]
+offset_left = 25.0
+offset_top = 82.0
+theme_override_colors/font_color = Color(0.90, 0.86, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.07, 0.09, 0.98)
+theme_override_constants/outline_size = 7
+mouse_filter = 2

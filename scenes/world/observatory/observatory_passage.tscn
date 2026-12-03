@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/world/observatory/observatory_passage.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="bronze"]
+albedo_color = Color(0.42, 0.30, 0.18, 1)
+metallic = 0.52
+roughness = 0.67
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("bronze")
+size = Vector3(0.19, 2.45, 0.13)
+
+[node name="LockedPassage" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Bars" type="Node3D" parent="."]
+
+[node name="Bar1" type="MeshInstance3D" parent="Bars"]
+position = Vector3(0, 1.19, -1.30)
+mesh = SubResource("bar")
+
+[node name="Bar2" type="MeshInstance3D" parent="Bars"]
+position = Vector3(0, 1.19, -0.65)
+mesh = SubResource("bar")
+
+[node name="Bar3" type="MeshInstance3D" parent="Bars"]
+position = Vector3(0, 1.19, 0)
+mesh = SubResource("bar")
+
+[node name="Bar4" type="MeshInstance3D" parent="Bars"]
+position = Vector3(0, 1.19, 0.65)
+mesh = SubResource("bar")
+
+[node name="Bar5" type="MeshInstance3D" parent="Bars"]
+position = Vector3(0, 1.19, 1.30)
+mesh = SubResource("bar")

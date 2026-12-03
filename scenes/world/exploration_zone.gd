@@ -60,7 +60,14 @@ func _physics_process(_delta: float) -> void:
 	if not _pending_pick:
 		return
 	_pending_pick = false
-	var hit := _pick(_screen_point)
+	_handle_exploration_pick(_pick(_screen_point, false, _interaction_mask()))
+
+
+func _interaction_mask() -> int:
+	return 0
+
+
+func _handle_exploration_pick(hit: Dictionary) -> void:
 	var collider := hit.get("collider") as Node3D
 	var moved := false
 	if collider is Passage:
@@ -103,6 +110,7 @@ func _refresh_text() -> void:
 		_landmarks[key].text = tr(key)
 		if known:
 			found += 1
+	_progress.visible = not _landmarks.is_empty()
 	_progress.text = tr(&"HM_ZONE_DISCOVERIES") % [found, _landmarks.size()]
 	_controls.text = tr(&"HM_EXPLORATION_CONTROLS")
 	if not _last_discovery.is_empty():

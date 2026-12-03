@@ -1,0 +1,73 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/observatory/observatory_room_geometry.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/prototype_wanderer.tscn" id="2"]
+[ext_resource type="Script" path="res://scenes/camera/isometric_camera.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/exploration_hud.tscn" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.048, 0.049, 0.071, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.70, 0.68, 0.80, 1)
+ambient_light_energy = 0.74
+
+[sub_resource type="NavigationMesh" id="nav"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 3
+cell_size = 0.15
+cell_height = 0.1
+agent_radius = 0.45
+agent_height = 1.8
+agent_max_climb = 0.2
+
+[sub_resource type="StandardMaterial3D" id="marker_color"]
+shading_mode = 0
+albedo_color = Color(0.61, 0.88, 0.79, 1)
+
+[sub_resource type="TorusMesh" id="marker"]
+material = SubResource("marker_color")
+inner_radius = 0.31
+outer_radius = 0.36
+rings = 20
+ring_segments = 6
+
+[node name="ObservatoryRoom" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-62, -35, 0)
+light_color = Color(0.75, 0.82, 0.96, 1)
+light_energy = 0.87
+shadow_enabled = true
+
+[node name="NavigationRegion" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("nav")
+script = ExtResource("1")
+
+[node name="Wanderer" parent="." instance=ExtResource("2")]
+position = Vector3(-8.1, 0.025, 0)
+
+[node name="IsometricCamera" type="Camera3D" parent="." node_paths=PackedStringArray("follow_target")]
+current = true
+projection = 1
+size = 21.0
+script = ExtResource("3")
+follow_target = NodePath("../Wanderer")
+
+[node name="Destination" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("marker")
+
+[node name="Entries" type="Node3D" parent="."]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="HUD" parent="." instance=ExtResource("4")]
+
+[node name="DiscoveryTimer" type="Timer" parent="."]
+wait_time = 8.0
+one_shot = true
