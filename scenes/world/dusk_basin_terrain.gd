@@ -2,11 +2,11 @@ extends NavigationRegion3D
 
 const MAIN_TRAIL := [
 	Vector3(-26, 0, 0), Vector3(-19, 0, 0), Vector3(-13, 0, 0.8), Vector3(-7, 0, 0),
-	Vector3(0, 0, 1.3), Vector3(7, 0, 2.8), Vector3(14, 0, 0), Vector3(22, 0, -3.2)
+	Vector3(0, 0, 1.3), Vector3(7, 0, 2.8), Vector3(14, 0, 0), Vector3(25.1, 0, -3.2)
 ]
 const NORTH_TRAIL := [
 	Vector3(-13, 0, 0.8), Vector3(-9, 0, -4.5), Vector3(-3, 0, -8.0), Vector3(5, 0, -9.0),
-	Vector3(10, 0, -9.0), Vector3(16, 0, -7.0), Vector3(22, 0, -3.2)
+	Vector3(10, 0, -9.0), Vector3(16, 0, -7.0), Vector3(22.0, 0, -3.2)
 ]
 
 var _rng := RandomNumberGenerator.new()
@@ -41,6 +41,17 @@ func _ready() -> void:
 			block.rotation.y = _rng.randf_range(-0.06, 0.06)
 	for part: Vector3 in [Vector3(17.7, 0, -2.35), Vector3(17.7, 0, -3.3)]:
 		_block(part + Vector3.UP * 0.28, Vector3(0.76, 0.55, 0.95), _basalt)
+
+	# Observatory gate, open down the middle so the pass remains walkable.
+	var gateway := Vector3(23, 0, -3.2)
+	for side: float in [-1.0, 1.0]:
+		var pier := gateway + Vector3(0, 0, side * 2.03)
+		_block(pier + Vector3.UP * 0.24, Vector3(2.15, 0.48, 1.38), _basalt)
+		for course in range(4):
+			_block(pier + Vector3.UP * (0.79 + 0.63 * course), Vector3(1.7, 0.62, 1.04), _ruin)
+		_block(pier + Vector3.UP * 3.13, Vector3(1.85, 0.28, 1.24), _basalt)
+	_mesh(self, _box(Vector3(1.40, 0.75, 4.94)), _ruin, gateway + Vector3.UP * 3.65)
+	_mesh(self, _box(Vector3(1.72, 0.17, 5.26)), _basalt, gateway + Vector3.UP * 4.08)
 
 	for z in [-15.0, 15.0]:
 		for x in [-23.0, -18.0, -12.0, -5.0, 1.0, 7.0, 13.0, 19.0, 24.0]:

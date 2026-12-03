@@ -1,10 +1,9 @@
 extends "res://scenes/world/world_zone.gd"
 
 const DISCOVERY_RADIUS := 3.2
-const OBSERVATIONS := {
-	&"HM_BASIN_STONE": &"HM_BASIN_STONE_NOTE",
-	&"HM_BASIN_RUINS": &"HM_BASIN_RUINS_NOTE",
-}
+@export var title_key: StringName
+@export var ready_key: StringName
+@export var observations: Dictionary[StringName, StringName] = {}
 
 @onready var _title: Label = $HUD/Site/Title
 @onready var _status: Label = $HUD/Site/Status
@@ -12,11 +11,7 @@ const OBSERVATIONS := {
 @onready var _controls: Label = $HUD/Controls
 @onready var _note: Label = $HUD/Discovery
 @onready var _note_timer: Timer = $DiscoveryTimer
-@onready var _landmarks: Dictionary[StringName, Label3D] = {
-	&"HM_BASIN_STONE": $Landmarks/Stone,
-	&"HM_BASIN_RUINS": $Landmarks/Ruins,
-}
-
+var _landmarks: Dictionary[StringName, Label3D] = {}
 var _message: StringName = &"HM_PREPARING"
 var _pending_pick := false
 var _screen_point := Vector2.ZERO
@@ -25,6 +20,8 @@ var _last_discovery: StringName
 
 func _ready() -> void:
 	super._ready()
+	for marker: Label3D in $Landmarks.get_children():
+		_landmarks[StringName(marker.text)] = marker
 	wanderer.connect(&"arrived", _on_arrived)
 	_note_timer.timeout.connect(func() -> void: _note.hide())
 	_refresh_text()
@@ -58,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 		_pending_pick = false
 		return
 	if _message == &"HM_PREPARING" and _navigation_ready():
-		_set_message(&"HM_BASIN_READY")
+		_set_message(ready_key)
 	_check_discovery()
 	if not _pending_pick:
 		return
@@ -75,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 
 func _on_arrived() -> void:
 	destination.hide()
-	_set_message(&"HM_BASIN_READY")
+	_set_message(ready_key)
 
 
 func _set_message(key: StringName) -> void:
@@ -97,7 +94,7 @@ func _check_discovery() -> void:
 
 
 func _refresh_text() -> void:
-	_title.text = tr(&"HM_BASIN")
+	_title.text = tr(title_key)
 	_status.text = tr(_message)
 	var found := 0
 	for key: StringName in _landmarks:
@@ -106,7 +103,7 @@ func _refresh_text() -> void:
 		_landmarks[key].text = tr(key)
 		if known:
 			found += 1
-	_progress.text = tr(&"HM_BASIN_DISCOVERIES") % [found, _landmarks.size()]
-	_controls.text = tr(&"HM_BASIN_CONTROLS")
+	_progress.text = tr(&"HM_ZONE_DISCOVERIES") % [found, _landmarks.size()]
+	_controls.text = tr(&"HM_EXPLORATION_CONTROLS")
 	if not _last_discovery.is_empty():
-		_note.text = (tr(&"HM_LANDMARK_DISCOVERED") % tr(_last_discovery)) + "\n" + tr(OBSERVATIONS[_last_discovery])
+		_note.text = (tr(&"HM_LANDMARK_DISCOVERED") % tr(_last_discovery)) + "\n" + tr(observations[_last_discovery])

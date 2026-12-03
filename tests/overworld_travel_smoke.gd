@@ -64,8 +64,67 @@ func _run() -> void:
 		_fail("Re-entering the Basin replayed the intro or lost discoveries")
 		return
 
-	print("Overworld travel smoke passed: first intro, both discoveries, return and visit without replay")
+	if not await _walk_near(world, Vector3(20.5, 0, -3.2)):
+		_fail("The Observatory approach is unreachable from the Basin")
+		return
+	if not world.discovered_landmarks.has(&"HM_OBSERVATORY"):
+		_fail("Approaching the Observatory did not discover it")
+		return
+	_click_at(world, Vector3(23, 1, -3.2))
+	if not await _wait_until(func() -> bool: return world.current_zone == &"observatory" and not world.transitioning):
+		_fail("Clicking the Observatory passage did not lead into the entry hall")
+		return
+	if world.zone.wanderer.global_position.distance_to(Vector3(-6, 0, 0)) > 0.4:
+		_fail("The Observatory entrance placed the traveler away from the door")
+		return
+	if not await _walk_near(world, Vector3(0.9, 0, 0)):
+		_fail("The armillary cannot be reached")
+		return
+	if not world.discovered_landmarks.has(&"HM_OBSERVATORY_ARMILLARY") or not world.zone.get_node("HUD/Discovery").visible:
+		_fail("The armillary inscription did not appear")
+		return
+	var title: Label = world.zone.get_node("HUD/Site/Title")
+	TranslationServer.set_locale("en")
+	if not await _wait_until(func() -> bool: return title.text.begins_with("The Silent Observatory")):
+		_fail("The hall did not display its English title")
+		return
+	TranslationServer.set_locale("ru")
+	if not await _wait_until(func() -> bool: return title.text.begins_with("Обсерватория Безмолвных")):
+		_fail("The hall did not switch to its Russian title")
+		return
+
+	if not world.zone._walk_to(Vector3(-8.75, 0, 0)):
+		_fail("The Observatory exit is unreachable")
+		return
+	if not await _wait_until(func() -> bool: return world.current_zone == &"basin" and not world.transitioning):
+		_fail("The Observatory exit did not lead back to the Basin")
+		return
+	if world.zone.wanderer.global_position.distance_to(Vector3(20, 0, -3.2)) > 0.4 or world.discovered_landmarks.size() != 4:
+		_fail("Returning to the Basin lost discoveries or placed the traveler incorrectly")
+		return
+	_click_at(world, Vector3(23, 1, -3.2))
+	if not await _wait_until(func() -> bool: return world.current_zone == &"observatory" and not world.transitioning):
+		_fail("The Observatory cannot be revisited")
+		return
+	if world.zone.get_node("HUD/Discovery").visible or not world.zone.get_node("Landmarks/Armillary").visible:
+		_fail("Revisiting the Observatory replayed or lost the armillary discovery")
+		return
+	print("Overworld travel smoke passed: intro, all discoveries, Observatory round trip and localization")
 	quit()
+
+
+func _walk_near(world: Node, point: Vector3) -> bool:
+	if not world.zone._walk_to(point):
+		return false
+	return await _wait_until(func() -> bool: return world.zone.wanderer.global_position.distance_to(point) < 0.35)
+
+
+func _click_at(world: Node, point: Vector3) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = world.zone.camera.unproject_position(point)
+	root.push_input(event, true)
 
 
 func _wait_until(condition: Callable) -> bool:

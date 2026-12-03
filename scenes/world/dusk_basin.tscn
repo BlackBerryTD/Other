@@ -1,10 +1,12 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://scenes/world/dusk_basin.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/world/exploration_zone.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/world/dusk_basin_terrain.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/characters/prototype_wanderer.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/camera/isometric_camera.gd" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/world/world_passage.tscn" id="5"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/exploration_hud.tscn" id="6"]
 
 [sub_resource type="NavigationMesh" id="nav"]
 geometry_parsed_geometry_type = 1
@@ -35,6 +37,13 @@ ring_segments = 6
 
 [node name="DuskBasin" type="Node3D"]
 script = ExtResource("1")
+title_key = &"HM_BASIN"
+ready_key = &"HM_BASIN_READY"
+observations = Dictionary[StringName, StringName]({
+&"HM_BASIN_STONE": &"HM_BASIN_STONE_NOTE",
+&"HM_BASIN_RUINS": &"HM_BASIN_RUINS_NOTE",
+&"HM_OBSERVATORY": &"HM_OBSERVATORY_APPROACH_NOTE"
+})
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
@@ -70,15 +79,25 @@ destination = &"ashhaven"
 arrival = &"FromBasin"
 sign_key = &"HM_ROAD_TO_ASHHAVEN"
 
+[node name="ToObservatory" parent="." instance=ExtResource("5")]
+position = Vector3(23.0, 0, -3.2)
+destination = &"observatory"
+arrival = &"FromBasin"
+sign_key = &""
+
 [node name="Entries" type="Node3D" parent="."]
 
 [node name="FromAshhaven" type="Marker3D" parent="Entries"]
 position = Vector3(-20, 0.025, 0)
 
+[node name="FromObservatory" type="Marker3D" parent="Entries"]
+position = Vector3(20.0, 0.025, -3.2)
+
 [node name="Landmarks" type="Node3D" parent="."]
 
 [node name="Stone" type="Label3D" parent="Landmarks"]
 position = Vector3(-2.2, 3.25, -6.1)
+text = "HM_BASIN_STONE"
 billboard = 1
 pixel_size = 0.012
 font_size = 33
@@ -87,62 +106,24 @@ modulate = Color(0.76, 0.88, 0.81, 1)
 
 [node name="Ruins" type="Label3D" parent="Landmarks"]
 position = Vector3(15.8, 2.25, -4.3)
+text = "HM_BASIN_RUINS"
 billboard = 1
 pixel_size = 0.012
 font_size = 33
 outline_size = 8
 modulate = Color(0.76, 0.88, 0.81, 1)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="Observatory" type="Label3D" parent="Landmarks"]
+position = Vector3(23, 4.7, -3.2)
+text = "HM_OBSERVATORY"
+billboard = 1
+pixel_size = 0.012
+font_size = 33
+outline_size = 8
+modulate = Color(0.73, 0.83, 0.93, 1)
 
-[node name="Site" type="VBoxContainer" parent="HUD"]
-offset_left = 25.0
-offset_top = 18.0
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="HUD/Site"]
-theme_override_colors/font_color = Color(0.97, 0.87, 0.71, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 27
-
-[node name="Status" type="Label" parent="HUD/Site"]
-theme_override_colors/font_color = Color(0.79, 0.84, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 6
-
-[node name="Progress" type="Label" parent="HUD/Site"]
-theme_override_colors/font_color = Color(0.82, 0.79, 0.61, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 6
-
-[node name="Discovery" type="Label" parent="HUD"]
-visible = false
-offset_left = 25.0
-offset_top = 124.0
-offset_right = 445.0
-offset_bottom = 188.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.90, 0.83, 0.67, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
+[node name="HUD" parent="." instance=ExtResource("6")]
 
 [node name="DiscoveryTimer" type="Timer" parent="."]
 wait_time = 5.0
 one_shot = true
-
-[node name="Controls" type="Label" parent="HUD"]
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -43.0
-offset_right = -24.0
-offset_bottom = -13.0
-horizontal_alignment = 1
-vertical_alignment = 1
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7

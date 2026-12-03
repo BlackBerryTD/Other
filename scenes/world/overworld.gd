@@ -3,8 +3,16 @@ extends Node3D
 const Zone := preload("res://scenes/world/world_zone.gd")
 const DepartureIntro := preload("res://scenes/world/departure_intro.gd")
 const Ashhaven := preload("res://scenes/world/ashhaven_courtyard.tscn")
-const ROUTES := {&"ashhaven": "res://scenes/world/ashhaven_courtyard.tscn", &"basin": "res://scenes/world/dusk_basin.tscn"}
-const TITLES := {&"ashhaven": &"HM_COURTYARD", &"basin": &"HM_BASIN"}
+const ROUTES := {
+	&"ashhaven": "res://scenes/world/ashhaven_courtyard.tscn",
+	&"basin": "res://scenes/world/dusk_basin.tscn",
+	&"observatory": "res://scenes/world/silent_observatory.tscn",
+}
+const TITLES := {
+	&"ashhaven": &"HM_COURTYARD",
+	&"basin": &"HM_BASIN",
+	&"observatory": &"HM_OBSERVATORY",
+}
 
 @onready var _areas: Node3D = $Areas
 @onready var _veil: ColorRect = $Transition/Veil
