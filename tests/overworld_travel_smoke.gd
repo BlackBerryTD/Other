@@ -47,6 +47,17 @@ func _run() -> void:
 			_fail("The new woodland trails did not reach %s" % point)
 			return
 
+	var slope := Vector3(10.0, world.zone.region.height_at(10.0, 7.1), 7.1)
+	if not world.zone._walk_to(slope):
+		_fail("The shore viewing point is unreachable")
+		return
+	var marker: MeshInstance3D = world.zone.destination
+	var query := PhysicsRayQueryParameters3D.create(marker.global_position + Vector3.UP, marker.global_position - Vector3.UP, 1)
+	var hit := world.zone.get_world_3d().direct_space_state.intersect_ray(query) as Dictionary
+	if hit.is_empty() or marker.global_basis.y.dot(hit.normal) < 0.995 or marker.global_position.distance_to(hit.position) > 0.10:
+		_fail("The movement marker does not follow the ground on the slope")
+		return
+
 	if not world.zone._walk_to(Vector3(-24.4, 0, 0)):
 		_fail("The return passage is unreachable")
 		return

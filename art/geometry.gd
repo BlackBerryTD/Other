@@ -2,6 +2,7 @@ extends RefCounted
 
 const STONE := preload("res://art/weathered_surface.gdshader")
 const GROUND := preload("res://art/lichen_ground.gdshader")
+const CANOPY := preload("res://art/woodland_canopy.gdshader")
 
 
 static func material(color: Color, roughness: float = 0.87, metallic: float = 0.0) -> StandardMaterial3D:
@@ -23,13 +24,19 @@ static func stone(color: Color, courses: Vector2, dampness: float, moss: float, 
 	return finish
 
 
-static func ground(base: Color, fleck: Color, trail: bool = false) -> ShaderMaterial:
+static func ground(base: Color, fleck: Color, road_mask: Texture2D) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = GROUND
 	material.set_shader_parameter(&"base", base)
 	material.set_shader_parameter(&"fleck", fleck)
-	material.set_shader_parameter(&"is_trail", 1.0 if trail else 0.0)
+	material.set_shader_parameter(&"road_mask", road_mask)
 	return material
+
+
+static func woodland() -> ShaderMaterial:
+	var finish := ShaderMaterial.new()
+	finish.shader = CANOPY
+	return finish
 
 
 static func mesh(parent: Node3D, model: Mesh, finish: Material, point: Vector3) -> MeshInstance3D:

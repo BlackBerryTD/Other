@@ -4,7 +4,7 @@ const Shape := preload("res://art/geometry.gd")
 const Wood := preload("res://art/saltwood.gdshader")
 
 var _stone := Shape.stone(Color("#6d6c60"), Vector2(0.82, 0.39), 0.42, 0.68)
-var _roof := Shape.stone(Color("#4b514a"), Vector2(0.48, 0.85), 0.32, 0.26)
+var _roof := Shape.stone(Color("#53554c"), Vector2(0.42, 0.51), 0.38, 0.16)
 var _wood := ShaderMaterial.new()
 var _beam := Shape.material(Color("#4d3e2f"))
 var _bronze := Shape.material(Color("#66523d"), 0.49, 0.43)
@@ -39,12 +39,22 @@ func _lodge(parent: Node3D) -> void:
 	for x: float in [-1.83, 1.83]:
 		for z: float in [-1.20, 1.20]:
 			Shape.box(parent, Vector3(x, 1.25, z), Vector3(0.29, 2.24, 0.29), _beam)
-		Shape.rod(parent, Vector3(x, 2.23, -1.32), Vector3(x, 3.20, 0), 0.10, _beam)
-		Shape.rod(parent, Vector3(x, 3.20, 0), Vector3(x, 2.23, 1.32), 0.10, _beam)
+		Shape.rod(parent, Vector3(x, 2.23, -1.32), Vector3(x, 3.16, 0), 0.076, _beam)
+		Shape.rod(parent, Vector3(x, 3.16, 0), Vector3(x, 2.23, 1.32), 0.076, _beam)
+	var gables := SurfaceTool.new()
+	gables.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for side: float in [-1.0, 1.0]:
-		var tiles := Shape.box(parent, Vector3(0, 2.72, side * 0.73), Vector3(4.45, 0.15, 1.88), _roof)
-		tiles.rotation.x = side * 0.62
-	Shape.box(parent, Vector3(0, 3.23, 0), Vector3(4.48, 0.135, 0.22), _beam)
+		var z := side * 1.28
+		var tiles := Shape.box(parent, Vector3(0, 2.67, side * 0.79), Vector3(4.45, 0.12, 1.89), _roof)
+		tiles.rotation.x = side * 0.61
+		var x := side * 1.91
+		# Reverse winding on the opposite wall.
+		gables.add_vertex(Vector3(x, 2.16, z))
+		gables.add_vertex(Vector3(x, 3.16, 0))
+		gables.add_vertex(Vector3(x, 2.16, -z))
+	gables.generate_normals()
+	Shape.mesh(parent, gables.commit(), _wood, Vector3.ZERO)
+	Shape.box(parent, Vector3(0, 3.25, 0), Vector3(4.54, 0.14, 0.24), _beam)
 	Shape.box(parent, Vector3(-1.43, 2.72, -0.72), Vector3(0.48, 1.54, 0.53), _stone)
 	Shape.box(parent, Vector3(-1.43, 3.52, -0.72), Vector3(0.62, 0.14, 0.67), _stone)
 	Shape.box(parent, Vector3(-0.52, 1.04, -1.30), Vector3(0.84, 1.70, 0.12), _beam)

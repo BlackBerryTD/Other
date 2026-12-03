@@ -18,6 +18,9 @@ const CAMP_TRACK := [
 	Vector3(15, 0, -12.0), Vector3(16, 0, -7.0)
 ]
 const POOL := Vector2(12.5, 11.8)
+const LAND_ORIGIN := Vector2i(-38, -27)
+const LAND_CELLS := Vector2i(76, 55)
+const MASK_SCALE := 5
 const TRACKS := [MAIN_TRAIL, NORTH_TRAIL, MILL_TRACK, CAMP_TRACK]
 const TRACK_WIDTHS := [1.32, 0.92, 0.77, 0.68]
 const RESERVE := [
@@ -31,12 +34,15 @@ const TideShader := preload("res://art/tidal_water.gdshader")
 
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
-var _earth := Shape.ground(Color("#233b34"), Color("#586953"))
+var _land_profile: ImageTexture
 var _basalt := Shape.stone(Color("#4b5355"), Vector2(1.0, 0.53), 0.38, 0.73, 0.26)
 var _ruin := Shape.stone(Color("#77766b"), Vector2(0.84, 0.39), 0.42, 0.74, 0.83)
 var _bark := Shape.stone(Color("#484038"), Vector2(0.19, 2.4), 0.3, 0.55, 0.12)
-var _foliage := _needle_material()
+var _foliage := Shape.woodland()
 var _rune := Shape.material(Color("#6da99b"), 0.48, 0.3)
+
+@onready var _traveler: Node3D = $"../Wanderer"
+@onready var _camera: Camera3D = $"../IsometricCamera"
 
 
 func _ready() -> void:
@@ -44,23 +50,24 @@ func _ready() -> void:
 	_noise.seed = 192307
 	_noise.frequency = 0.089
 	_build_land()
-	for index in range(TRACKS.size()):
-		_trail(TRACKS[index], TRACK_WIDTHS[index])
 
 	var water := PlaneMesh.new()
-	water.size = Vector2(92, 72)
+	water.size = Vector2(320, 320)
 	var tide := ShaderMaterial.new()
 	tide.shader = TideShader
 	tide.set_shader_parameter(&"deep_water", Color("#20363a"))
 	tide.set_shader_parameter(&"crest", Color("#59706d"))
-	tide.set_shader_parameter(&"shore", Vector2(26.0, 17.0))
-	tide.set_shader_parameter(&"coast_foam", 0.0)
+	tide.set_shader_parameter(&"land_profile", _land_profile)
+	tide.set_shader_parameter(&"use_land_profile", true)
+	tide.set_shader_parameter(&"coast_foam", 0.44)
 	Shape.mesh(self, water, tide, Vector3(0, -0.66, 0))
 	var pool := PlaneMesh.new()
-	pool.size = Vector2(10.0, 9.0)
+	pool.size = Vector2(11.0, 9.5)
 	var pool_material := tide.duplicate() as ShaderMaterial
 	pool_material.set_shader_parameter(&"deep_water", Color("#234746"))
-	pool_material.set_shader_parameter(&"crest", Color("#568078"))
+	pool_material.set_shader_parameter(&"crest", Color("#6a8571"))
+	pool_material.set_shader_parameter(&"water_level", -0.18)
+	pool_material.set_shader_parameter(&"stillness", 1.0)
 	Shape.mesh(self, pool, pool_material, Vector3(POOL.x, -0.18, POOL.y))
 
 	# Hand placed landmarks anchor both routes.
@@ -99,11 +106,10 @@ func _ready() -> void:
 	props.build(self)
 
 
-func _needle_material() -> StandardMaterial3D:
-	var finish := Shape.material(Color.WHITE)
-	finish.vertex_color_use_as_albedo = true
-	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return finish
+func _process(_delta: float) -> void:
+	_foliage.set_shader_parameter(&"focus_world", _traveler.global_position + Vector3.UP * 0.96)
+	_foliage.set_shader_parameter(&"view_direction", _camera.global_basis.z)
+	_foliage.set_shader_parameter(&"reveal_radius", lerpf(0.94, 1.42, inverse_lerp(13.0, 30.0, _camera.size)))
 
 
 func _box(dimensions: Vector3) -> BoxMesh:
@@ -131,22 +137,29 @@ func _build_land() -> void:
 	visible_land.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var walkable := PackedVector3Array()
 	var samples := PackedVector3Array()
-	const ROW_WIDTH := 77
-	for z in range(-27, 29):
-		for x in range(-38, 39):
-			samples.append(Vector3(x, height_at(x, z), z))
-	for row in range(55):
-		for column in range(ROW_WIDTH - 1):
-			var index := row * ROW_WIDTH + column
+	var dimensions := LAND_CELLS + Vector2i.ONE
+	var profile := Image.create_empty(dimensions.x, dimensions.y, false, Image.FORMAT_RF)
+	for row in range(dimensions.y):
+		for column in range(dimensions.x):
+			var x := column + LAND_ORIGIN.x
+			var z := row + LAND_ORIGIN.y
+			var elevation := height_at(x, z)
+			samples.append(Vector3(x, elevation, z))
+			profile.set_pixel(column, row, Color((elevation + 1.25) / 3.5, 0, 0))
+	for row in range(LAND_CELLS.y):
+		for column in range(LAND_CELLS.x):
+			var index := row * dimensions.x + column
 			var nw := samples[index]
 			var ne := samples[index + 1]
-			var sw := samples[index + ROW_WIDTH]
-			var se := samples[index + ROW_WIDTH + 1]
+			var sw := samples[index + dimensions.x]
+			var se := samples[index + dimensions.x + 1]
 			_land_face(visible_land, walkable, nw, ne, sw)
 			_land_face(visible_land, walkable, ne, se, sw)
 	visible_land.index()
 	visible_land.generate_normals()
-	Shape.mesh(self, visible_land.commit(), _earth, Vector3.ZERO)
+	_land_profile = ImageTexture.create_from_image(profile)
+	var earth := Shape.ground(Color("#233b34"), Color("#667256"), _road_mask())
+	Shape.mesh(self, visible_land.commit(), earth, Vector3.ZERO)
 	var floor_surface := ConcavePolygonShape3D.new()
 	floor_surface.set_faces(walkable)
 	var collider := CollisionShape3D.new()
@@ -197,37 +210,32 @@ func _landmark_distance(point: Vector2) -> float:
 	return nearest
 
 
-func _trail(points: Array, half_width: float) -> void:
-	var material := Shape.ground(Color("#484034"), Color("#827255"), true)
-	var ribbon := SurfaceTool.new()
-	ribbon.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var edges: Array[Vector3] = []
-	for index in range(points.size() - 1):
-		var a: Vector3 = points[index]
-		var b: Vector3 = points[index + 1]
-		var from: Vector3 = a - points[maxi(index - 1, 0)]
-		var toward: Vector3 = points[mini(index + 2, points.size() - 1)] - b
-		var forward := (b - a).normalized()
-		var start := (from.normalized() + forward).normalized()
-		var finish := (toward.normalized() + forward).normalized()
-		var count := ceili(a.distance_to(b) * 2.8)
-		for index_in_segment in range(count + (1 if index == points.size() - 2 else 0)):
-			var ratio := float(index_in_segment) / count
-			var center := a.lerp(b, ratio)
-			var tangent := start.lerp(finish, ratio).normalized()
-			var offset := tangent.cross(Vector3.UP) * half_width * (0.95 + 0.18 * _noise.get_noise_2d(center.x * 2.5, center.z * 2.5))
-			for side: float in [1.0, -1.0]:
-				var edge := center + offset * side
-				edge.y = height_at(edge.x, edge.z) + 0.034
-				edges.append(edge)
-	for index in range(0, edges.size() - 2, 2):
-		var across := [0.0, 1.0, 0.0, 1.0, 1.0, 0.0]
-		var order := [index, index + 1, index + 2, index + 1, index + 3, index + 2]
-		for vertex in range(6):
-			ribbon.set_uv(Vector2(index, across[vertex]))
-			ribbon.set_normal(Vector3.UP)
-			ribbon.add_vertex(edges[order[vertex]])
-	Shape.mesh(self, ribbon.commit(), material, Vector3.ZERO)
+func _road_mask() -> ImageTexture:
+	var size := LAND_CELLS * MASK_SCALE
+	var raster := Image.create_empty(size.x, size.y, false, Image.FORMAT_R8)
+	for track_index in range(TRACKS.size()):
+		var track: Array = TRACKS[track_index]
+		var width: float = TRACK_WIDTHS[track_index]
+		for segment in range(track.size() - 1):
+			var from := Vector2(track[segment].x, track[segment].z)
+			var to := Vector2(track[segment + 1].x, track[segment + 1].z)
+			_paint_segment(raster, from, to, width)
+	return ImageTexture.create_from_image(raster)
+
+
+func _paint_segment(raster: Image, from: Vector2, to: Vector2, width: float) -> void:
+	var margin := Vector2.ONE * (width + 0.29)
+	var origin := Vector2(LAND_ORIGIN)
+	var first := Vector2i(((from.min(to) - margin - origin) * MASK_SCALE).floor()).max(Vector2i.ZERO)
+	var last := Vector2i(((from.max(to) + margin - origin) * MASK_SCALE).ceil())
+	last = last.min(raster.get_size() - Vector2i.ONE)
+	for z in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var point := (Vector2(x, z) + Vector2.ONE * 0.5) / MASK_SCALE + origin
+			var closest := Geometry2D.get_closest_point_to_segment(point, from, to)
+			var degree := 1.0 - smoothstep(width - 0.18, width + 0.23, point.distance_to(closest))
+			if degree > raster.get_pixel(x, z).r:
+				raster.set_pixel(x, z, Color(degree, 0, 0))
 
 
 func _populate() -> void:
@@ -245,6 +253,8 @@ func _populate() -> void:
 		var road := _track_distance(point)
 		var landmark := _landmark_distance(point)
 		if road < (2.05 if tall else 1.12) or landmark < (2.95 if tall else 1.58):
+			continue
+		if _near_props(point):
 			continue
 		var height := height_at(point.x, point.y)
 		if height < -0.34 or (height < -0.15 and point.distance_to(POOL) < 5.2):
@@ -307,6 +317,35 @@ func _populate() -> void:
 	_batch(Patches.shrub(), _foliage, bushes)
 	_batch(rock, _basalt, stones)
 	_batch(Patches.undergrowth(), _foliage, herbs)
+	_place_reeds()
+
+
+func _place_reeds() -> void:
+	var reeds: Array[Transform3D] = []
+	for segment in range(32):
+		var angle := segment * TAU / 32.0
+		if sin(angle * 2.0) + cos(angle * 3.0) < -0.14:
+			continue
+		var direction := Vector2(cos(angle) * 4.5, sin(angle) * 3.8)
+		for rim in range(7, 13):
+			var point := POOL + direction * (rim * 0.085)
+			var elevation := height_at(point.x, point.y)
+			if elevation < -0.15 or elevation > 0.33:
+				continue
+			var size := 1.05 + sin(angle * 9.0) * 0.13
+			var form := Basis(Vector3.UP, angle).scaled(Vector3(size * 0.75, size * 1.33, size * 0.75))
+			reeds.append(Transform3D(form, Vector3(point.x, elevation, point.y)))
+			break
+	_batch(Patches.undergrowth(), _foliage, reeds)
+
+
+func _near_props(point: Vector2) -> bool:
+	# Leave the gables, fence and tents their own clearings.
+	var lodge := (point - Vector2(-12.8, 10.1)).rotated(-0.93)
+	if absf(lodge.x) < 4.30 and absf(lodge.y) < 2.22:
+		return true
+	var camp := (point - Vector2(12, -17.9)).rotated(0.30)
+	return absf(camp.x) < 3.25 and absf(camp.y) < 1.77
 
 
 func _tree_clear(used: Array[Vector2], point: Vector2) -> bool:
@@ -319,10 +358,15 @@ func _tree_clear(used: Array[Vector2], point: Vector2) -> bool:
 func _batch(mesh: Mesh, material: Material, transforms: Array[Transform3D]) -> void:
 	var group := MultiMesh.new()
 	group.transform_format = MultiMesh.TRANSFORM_3D
+	group.use_colors = material == _foliage
 	group.mesh = mesh
 	group.instance_count = transforms.size()
 	for index in range(transforms.size()):
 		group.set_instance_transform(index, transforms[index])
+		if group.use_colors:
+			var point := transforms[index].origin
+			var tint := 0.5 + _noise.get_noise_2d(point.x * 2.5, point.z * 2.5) * 0.5
+			group.set_instance_color(index, Color("#afc3c0").lerp(Color("#fff4d5"), tint))
 	var instances := MultiMeshInstance3D.new()
 	instances.multimesh = group
 	instances.material_override = material
@@ -339,7 +383,7 @@ func _fir() -> ArrayMesh:
 		var rim: Array[Vector3] = []
 		for branch in range(16):
 			var angle := float(branch) * TAU / 16.0 + tier * 0.25
-			var radius := spread * (0.49 if branch % 2 else _rng.randf_range(0.90, 1.13))
+			var radius := spread * (0.69 if branch % 2 else _rng.randf_range(0.87, 1.12))
 			rim.append(Vector3(cos(angle) * radius, y + _rng.randf_range(-0.14, 0.16), sin(angle) * radius))
 		for branch in range(rim.size()):
 			var color := Color("#23362d").lerp(Color("#62765b"), _rng.randf_range(0.18, 0.70))
@@ -349,5 +393,10 @@ func _fir() -> ArrayMesh:
 			crown.add_vertex(rim[(branch + 1) % rim.size()])
 			crown.set_color(color.darkened(0.14))
 			crown.add_vertex(rim[branch])
+			crown.set_color(color.darkened(0.41))
+			crown.add_vertex(Vector3(top.x, y - 0.11, top.z))
+			crown.set_color(color.darkened(0.22))
+			crown.add_vertex(rim[branch])
+			crown.add_vertex(rim[(branch + 1) % rim.size()])
 	crown.generate_normals()
 	return crown.commit()

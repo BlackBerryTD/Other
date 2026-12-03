@@ -62,9 +62,21 @@ func _walk_to(point: Vector3) -> bool:
 	if goal.distance_to(point) > MAX_SNAP_DISTANCE or route.is_empty() or route[-1].distance_to(goal) > MAX_SNAP_DISTANCE:
 		return false
 	wanderer.call(&"move_to", goal)
-	destination.global_position = Vector3(goal.x, point.y + 0.045, goal.z)
+	_place_destination(goal, point.y)
 	destination.show()
 	return true
+
+
+func _place_destination(goal: Vector3, fallback_y: float) -> void:
+	var query := PhysicsRayQueryParameters3D.create(goal + Vector3.UP, goal - Vector3.UP * 1.3, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var ground := hit.get("collider") as Node3D
+	if ground == null or not ground.is_in_group(&"prototype_ground"):
+		destination.global_transform = Transform3D(Basis.IDENTITY, Vector3(goal.x, fallback_y + 0.045, goal.z))
+		return
+	var normal: Vector3 = hit.normal
+	var surface: Vector3 = hit.position
+	destination.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, normal)), surface + normal * 0.055)
 
 
 func _navigation_ready() -> bool:
