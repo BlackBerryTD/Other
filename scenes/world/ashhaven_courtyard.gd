@@ -26,7 +26,6 @@ func _ready() -> void:
 	combat.changed.connect(_on_combat_changed)
 	combat.finished.connect(_on_combat_finished)
 	combat.strike_resolved.connect(_on_strike_resolved)
-	action_bar.show_notice(tr(battle_title_key), 1.8)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
@@ -170,6 +169,8 @@ func _on_combat_changed() -> void:
 
 
 func _on_combat_finished(won: bool) -> void:
+	if won and victory_key == &"HM_BATTLE_WON":
+		field_supplies.shade_won = true
 	_set_status(victory_key if won else defeat_key)
 
 func _on_strike_resolved(by_hero: bool, hit: bool, damage: int) -> void:
@@ -232,7 +233,7 @@ func _refresh_text() -> void:
 	if combat.active:
 		action_bar.show_battle(combat, field_supplies.tonics)
 	else:
-		action_bar.show_exploration(_duel_available())
+		action_bar.show_exploration()
 
 
 func _exit_tree() -> void:

@@ -2,6 +2,7 @@ extends Node3D
 
 signal travel_requested(destination: StringName, arrival: StringName)
 signal checkpoint_requested
+signal help_requested
 
 const ActionBar := preload("res://scenes/ui/action_bar.gd")
 const FieldSupplies := preload("res://scenes/world/field_supplies.gd")
@@ -60,7 +61,11 @@ func _input(event: InputEvent) -> void:
 	if travel_locked or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.physical_keycode:
-		KEY_F1: action_bar.toggle_help()
+		KEY_F1:
+			if _can_travel():
+				help_requested.emit()
+			else:
+				action_bar.toggle_help()
 		KEY_F5: checkpoint_requested.emit()
 		_: return
 	get_viewport().set_input_as_handled()

@@ -24,6 +24,33 @@ func _run() -> void:
 	if not await _wait_until(world.zone._navigation_ready):
 		_fail("Ashhaven navigation did not synchronize")
 		return
+	if world.zone.action_bar._controls.visible:
+		_fail("The battle controls appeared during exploration")
+		return
+	_key(KEY_J)
+	if world._panel.mode != &"journal" or not world.zone.travel_locked:
+		_fail("J did not open the journal and block world input")
+		return
+	_key(KEY_I)
+	if world._panel.mode != &"inventory" or not world.zone.travel_locked:
+		_fail("I did not switch from the journal to the inventory")
+		return
+	var menu_position := world.zone.wanderer.global_position
+	Input.action_press(&"walk_forward")
+	for frame in range(12):
+		await physics_frame
+	Input.action_release(&"walk_forward")
+	if world.zone.wanderer.global_position.distance_to(menu_position) > 0.1:
+		_fail("The traveler moved while the inventory was open")
+		return
+	_key(KEY_ESCAPE)
+	if not world._panel.mode.is_empty() or world.zone.travel_locked:
+		_fail("Escape did not close the inventory and restore control")
+		return
+	_key(KEY_F1)
+	if not world.zone.action_bar.has_notice() or world.zone.action_bar._controls.visible:
+		_fail("F1 did not show a temporary hint without showing controls")
+		return
 	var before := world.zone.wanderer.global_position
 	Input.action_press(&"walk_forward")
 	for frame in range(12):
@@ -35,6 +62,13 @@ func _run() -> void:
 	world.zone._on_hud_command(&"duel")
 	if not await _wait_until(func() -> bool: return world.zone.combat.can_command()):
 		_fail("Could not begin the ranger's duel")
+		return
+	if not world.zone.action_bar._controls.visible:
+		_fail("The battle controls stayed hidden after combat started")
+		return
+	_key(KEY_J)
+	if not world._panel.mode.is_empty():
+		_fail("The journal opened while the duel was active")
 		return
 	var combat = world.zone.combat
 	combat.enemy_armor = 1
@@ -109,7 +143,23 @@ func _run() -> void:
 	if world.zone.has_node("FieldSites/RidgeHerbs") or not world.zone.has_node("FieldSites/FieldCamp"):
 		_fail("Save restoration spawned collected resources or removed the camp")
 		return
-	print("Reconstructed release passed: WASD, projectile, field routes, brewing, F5 and Continue")
+	if not world.field_supplies.tonic_brewed or not world.field_supplies.shade_won:
+		_fail("Completed quests were lost after loading")
+		return
+	_key(KEY_J)
+	if world._panel.mode != &"journal":
+		_fail("The journal could not be opened after loading")
+		return
+	var completed := world._panel._entries.find_children("*", "Label", true, false)
+	if not completed.any(func(label: Label) -> bool: return label.text == "✓  " + tr(&"HM_QUEST_TONIC")):
+		_fail("The journal did not display the completed brewing quest")
+		return
+	_key(KEY_I)
+	var inventory := world._panel._entries.find_children("*", "Label", true, false)
+	if not inventory.any(func(label: Label) -> bool: return label.text == tr(&"HM_INV_WEAPON_RANGER")) or not inventory.any(func(label: Label) -> bool: return label.text == "×2"):
+		_fail("The inventory did not show the ranger's equipment and saved tonics")
+		return
+	print("Reconstructed release passed: WASD, projectile, field routes, brewing, F5, Continue, journal and inventory")
 	quit()
 
 

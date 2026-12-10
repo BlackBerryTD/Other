@@ -54,6 +54,9 @@ static func read(routes: Array) -> Dictionary:
 	for key: String in ["intro_seen", "archive_open", "guardian_defeated"]:
 		if not data.get(key) is bool:
 			return {}
+	for key: String in ["shade_won", "tonic_brewed"]:
+		if data.has(key) and not data[key] is bool:
+			return {}
 	if data.archive_open != (data.archive_seals == 3):
 		return {}
 	for key: String in ["collected", "landmarks"]:

@@ -95,10 +95,6 @@ func _update_seals() -> void:
 
 func _refresh_text() -> void:
 	super._refresh_text()
-	_note.show()
-	_note.text = tr(&"HM_ARCHIVE_COUNT") % [ORDER.size() if observatory_progress.archive_open else observatory_progress.archive_seals, ORDER.size()]
-	if not observatory_progress.archive_open:
-		_note.text = tr(&"HM_ARCHIVE_CLUE") + "\n" + _note.text
 	for seal in _seals.get_children():
 		var sign := seal.get_node("Sign") as Label3D
 		sign.text = tr(seal.get_meta(&"label_key"))

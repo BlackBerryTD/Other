@@ -6,6 +6,8 @@ const DepartureIntro := preload("res://scenes/world/departure_intro.gd")
 const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
 const JourneySave := preload("res://core/journey_save.gd")
 const FieldSupplies := preload("res://scenes/world/field_supplies.gd")
+const Journal := preload("res://core/journey_journal.gd")
+const JourneyPanel := preload("res://scenes/ui/journey_panel.gd")
 const Ashhaven := preload("res://scenes/world/ashhaven_courtyard.tscn")
 const ROUTES := {
 	&"ashhaven": "res://scenes/world/ashhaven_courtyard.tscn",
@@ -40,13 +42,87 @@ var discovered_landmarks: Dictionary[StringName, bool] = {}
 var character_profile: CharacterProfile
 var field_supplies := FieldSupplies.new()
 var checkpoint: Dictionary = {}
+var _panel := JourneyPanel.new()
+var _tip_timer := Timer.new()
+var _tips_shown: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
+	add_child(_panel)
+	_panel.closed.connect(_close_panel)
+	_panel.page_requested.connect(_show_page)
+	_tip_timer.one_shot = true
+	_tip_timer.timeout.connect(_show_context_tip)
+	add_child(_tip_timer)
+	_tip_timer.start(5.0)
 	if checkpoint.is_empty():
 		_attach(Ashhaven, &"", 21.0)
 	else:
 		_resume_checkpoint()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or transitioning:
+		return
+	var page: StringName
+	match event.physical_keycode:
+		KEY_J: page = &"journal"
+		KEY_I: page = &"inventory"
+		KEY_ESCAPE:
+			if not _panel.mode.is_empty():
+				_panel.close()
+				get_viewport().set_input_as_handled()
+			return
+		_: return
+	if _panel.mode == page:
+		_panel.close()
+	elif not _panel.mode.is_empty() or zone._can_travel():
+		_show_page(page)
+	get_viewport().set_input_as_handled()
+
+
+func _show_page(page: StringName) -> void:
+	if _panel.mode.is_empty():
+		zone.lock_travel(true)
+	if page == &"journal":
+		var quests := Journal.quests(departure_intro_seen, discovered_landmarks, observatory_progress.archive_open,
+			observatory_progress.guardian_defeated, field_supplies.shade_won, field_supplies.tonic_brewed,
+			current_zone == &"observatory_archive" or observatory_progress.archive_seals > 0)
+		_panel.show_journal(quests, Journal.notes(discovered_landmarks))
+	else:
+		var role := character_profile.role if character_profile != null else &"Fighter"
+		_panel.show_inventory(role, field_supplies.herbs, field_supplies.tonics)
+	_tips_shown[&"HM_TIP_PANELS"] = true
+
+
+func _close_panel() -> void:
+	zone.action_bar.clear_notice()
+	zone.lock_travel(false)
+
+
+func _show_context_tip() -> void:
+	_tip_timer.start(48.0)
+	if transitioning or not zone._can_travel() or zone.action_bar.has_notice():
+		return
+	var hint := _context_tip()
+	if not hint.is_empty() and not _tips_shown.has(hint):
+		_tips_shown[hint] = true
+		zone.action_bar.show_notice(tr(hint), 5.0)
+
+
+func _context_tip() -> StringName:
+	if not _tips_shown.has(&"HM_TIP_PANELS"):
+		return &"HM_TIP_PANELS"
+	match current_zone:
+		&"ashhaven":
+			return &"HM_TIP_WALK" if not _tips_shown.has(&"HM_TIP_WALK") else &"HM_TIP_DUEL"
+		&"basin": return &"HM_TIP_BASIN"
+		&"observatory_archive": return &"HM_TIP_ARCHIVE"
+	return &""
+
+
+func _show_help() -> void:
+	zone.action_bar.show_notice(tr(&"HM_TIP_HELP"), 5.0)
 
 
 func _resume_checkpoint() -> void:
@@ -57,6 +133,8 @@ func _resume_checkpoint() -> void:
 	observatory_progress.guardian_defeated = checkpoint.guardian_defeated
 	field_supplies.herbs = int(checkpoint.herbs)
 	field_supplies.tonics = int(checkpoint.tonics)
+	field_supplies.shade_won = checkpoint.get("shade_won", false)
+	field_supplies.tonic_brewed = checkpoint.get("tonic_brewed", false)
 	for key: String in checkpoint.collected:
 		field_supplies.collected[StringName(key)] = true
 	for key: String in checkpoint.landmarks:
@@ -99,6 +177,8 @@ func _save_checkpoint() -> void:
 		"guardian_defeated": observatory_progress.guardian_defeated,
 		"herbs": field_supplies.herbs,
 		"tonics": field_supplies.tonics,
+		"shade_won": field_supplies.shade_won,
+		"tonic_brewed": field_supplies.tonic_brewed,
 		"collected": field_supplies.collected.keys(),
 		"landmarks": discovered_landmarks.keys(),
 	})
@@ -115,11 +195,12 @@ func _attach(scene: PackedScene, arrival: StringName, zoom: float) -> void:
 	zone.get_node("IsometricCamera").size = zoom
 	zone.travel_requested.connect(_transition_to, CONNECT_DEFERRED)
 	zone.checkpoint_requested.connect(_save_checkpoint)
+	zone.help_requested.connect(_show_help)
 	_areas.add_child(zone)
 
 
 func _transition_to(next: StringName, arrival: StringName) -> void:
-	if transitioning or next == current_zone or not ROUTES.has(next):
+	if transitioning or not _panel.mode.is_empty() or next == current_zone or not ROUTES.has(next):
 		return
 
 	transitioning = true

@@ -21,7 +21,6 @@ func _ready() -> void:
 	wanderer.connect(&"arrived", _on_arrived)
 	_note_timer.timeout.connect(func() -> void: _note.hide())
 	_refresh_text()
-	action_bar.show_notice(tr(title_key), 1.8)
 
 
 func _notification(what: int) -> void:
@@ -60,10 +59,6 @@ func _cancel_walk() -> void:
 func _on_manual_walk_started() -> void:
 	_pending_pick = false
 	super._on_manual_walk_started()
-
-
-func _has_field_inventory() -> bool:
-	return false
 
 
 func _message_text(key: StringName) -> String:
@@ -124,7 +119,7 @@ func _check_discovery() -> void:
 
 
 func _refresh_text() -> void:
-	action_bar.show_exploration(false, _has_field_inventory())
+	action_bar.show_exploration()
 	for key: StringName in _landmarks:
 		_landmarks[key].visible = discovered_landmarks.has(key)
 		_landmarks[key].text = tr(key)

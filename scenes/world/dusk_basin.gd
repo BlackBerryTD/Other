@@ -30,10 +30,6 @@ func _ready() -> void:
 	_add_sign(Vector2(-17.7, 5.3), &"HM_FIELD_SOUTH_SIGN")
 
 
-func _has_field_inventory() -> bool:
-	return true
-
-
 func _interaction_mask() -> int:
 	return 64
 
@@ -42,20 +38,6 @@ func _message_text(key: StringName) -> String:
 	if key == &"HM_FIELD_INVENTORY":
 		return tr(key) % [field_supplies.herbs, field_supplies.tonics]
 	return super._message_text(key)
-
-
-func _on_hud_command(command: StringName) -> void:
-	super._on_hud_command(command)
-	if not travel_locked and command == &"supplies":
-		action_bar.show_notice(_message_text(&"HM_FIELD_INVENTORY"), 3.0)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_I:
-		_on_hud_command(&"supplies")
-		get_viewport().set_input_as_handled()
-		return
-	super._unhandled_input(event)
 
 
 func _cancel_walk() -> void:
@@ -113,6 +95,7 @@ func _use_site(site: Area3D) -> void:
 				return
 			field_supplies.herbs -= 2
 			field_supplies.tonics += 1
+			field_supplies.tonic_brewed = true
 			message = &"HM_FIELD_BREWED"
 	if SITES[site.name][2] != &"camp":
 		field_supplies.collected[site.name] = true

@@ -149,3 +149,51 @@ HM_SAVE_FAILED,Could not write the save.,Не удалось записать с
 HM_SAVE_UNAVAILABLE,Save on accessible ground outside combat.,Сохраняйтесь на доступной земле вне боя.
 HM_SAVE_LOADED,Journey restored.,Путь восстановлен.
 HM_SAVE_FALLBACK,Resumed at the area entrance.,Путь продолжен от входа в локацию.
+HM_PANEL_J,Journal [J],Журнал [J]
+HM_PANEL_I,Inventory [I],Инвентарь [I]
+HM_PANEL_CLOSE,Close [Esc],Закрыть [Esc]
+HM_PANEL_JOURNAL,Quest journal,Журнал квестов
+HM_PANEL_INVENTORY,Inventory,Инвентарь
+HM_QUEST_ACTIVE,Active quests,Активные квесты
+HM_QUEST_COMPLETED,Completed quests,Завершённые квесты
+HM_QUEST_NONE,No completed quests yet.,Пока нет завершённых квестов.
+HM_QUEST_NOTES,Travel notes,Путевые заметки
+HM_QUEST_ROAD,The lights beneath the Basin,Огни под Низиной
+HM_QUEST_ROAD_START,Leave Ashhaven through the eastern causeway.,Выйдите из Пепельной пристани по восточной дамбе.
+HM_QUEST_ROAD_BASIN,Follow the eastern trails to the Silent Observatory and inspect the armillary sphere.,Идите по восточным тропам к Обсерватории и осмотрите армиллярную сферу.
+HM_QUEST_ROAD_GUARD,Enter the Guardian’s Hall beyond the fork and defeat the Bronze Guardian.,За развилкой войдите в зал и одолейте Бронзового стража.
+HM_QUEST_ROAD_LENS,Enter the Reliquary and examine the Meridian Lens.,Войдите в Реликварий и осмотрите Линзу Меридиана.
+HM_QUEST_ROAD_DONE,The Meridian Lens revealed a door beneath the Basin.,Линза Меридиана показала дверь под Низиной.
+HM_QUEST_SHADE,The Breakwater Shade,Тень волнолома
+HM_QUEST_SHADE_FIND,Press Enter in the Ashhaven courtyard to challenge the Shade.,"Нажмите Enter во дворе Пристани, чтобы вызвать Тень на поединок."
+HM_QUEST_SHADE_DONE,You defeated the Shade in the Ashhaven courtyard.,Вы одолели Тень во дворе Пристани.
+HM_QUEST_TONIC,The field camp,Полевой лагерь
+HM_QUEST_TONIC_FIND,Gather two portions of herbs and click the camp cauldron to brew a tonic.,"Соберите две порции трав и нажмите на котелок в лагере, чтобы сварить тоник."
+HM_QUEST_TONIC_DONE,You brewed a tonic in the Basin.,Вы сварили тоник в Низине.
+HM_QUEST_ARCHIVE,The night watch seals,Печати Ночного дозора
+HM_QUEST_ARCHIVE_FIND,Find the archive north of the Observatory fork and follow its inscription.,Найдите архив к северу от развилки Обсерватории и прочтите надпись.
+HM_QUEST_ARCHIVE_DONE,The seals opened the side passage to the Guardian’s Hall.,Печати открыли боковой проход в Зал Стража.
+HM_INV_EQUIPPED,Equipped,Надето и снаряжено
+HM_INV_SUPPLIES,Supplies,Припасы
+HM_INV_WEAPON_SLOT,Main weapon,Основное оружие
+HM_INV_ARMOR_SLOT,Body slot,Одежда и броня
+HM_INV_ROLL,Bedroll,Спальный свёрток
+HM_INV_ROLL_SLOT,Travel gear carried on the back.,Походное снаряжение за спиной.
+HM_INV_HERB_DESC,Two portions make one tonic at the field camp.,Две порции нужны для варки тоника в лагере.
+HM_INV_TONIC_DESC,Press H in combat to recover up to 6 HP.,"Нажмите H в бою, чтобы восстановить до 6 ОЗ."
+HM_INV_WEAPON_FIGHTER,Sword,Меч
+HM_INV_WEAPON_ROGUE,Blade,Клинок
+HM_INV_WEAPON_WIZARD,Casting staff,Посох мага
+HM_INV_WEAPON_CLERIC,Mace,Булава
+HM_INV_WEAPON_RANGER,Bow,Лук
+HM_INV_ARMOR_FIGHTER,Fighter’s armor,Доспех воина
+HM_INV_ARMOR_ROGUE,Rogue’s garb,Одежда плута
+HM_INV_ARMOR_WIZARD,Wizard’s robes,Мантия мага
+HM_INV_ARMOR_CLERIC,Cleric’s vestments,Облачение жреца
+HM_INV_ARMOR_RANGER,Ranger’s gear,Обмундирование следопыта
+HM_TIP_PANELS,J — quest journal · I — inventory,J — журнал квестов · I — инвентарь
+HM_TIP_WALK,WASD — move · LMB — interact,WASD — ходьба · ЛКМ — взаимодействие
+HM_TIP_DUEL,Enter — challenge the Shade in the courtyard,Enter — вызвать Тень на поединок во дворе
+HM_TIP_BASIN,Click herbs or caches to gather supplies · I — open inventory,ЛКМ по травам или тайнику — собрать припасы · I — открыть инвентарь
+HM_TIP_ARCHIVE,J — read the clue · LMB — activate a seal,J — прочитать подсказку · ЛКМ — активировать печать
+HM_TIP_HELP,WASD — move · LMB — interact · J — quests · I — inventory · F5 — save,WASD — ходьба · ЛКМ — взаимодействие · J — квесты · I — инвентарь · F5 — сохранение

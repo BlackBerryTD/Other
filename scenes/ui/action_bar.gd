@@ -4,14 +4,6 @@ signal command_requested(command: StringName)
 
 const Fight := preload("res://scenes/combat/courtyard_encounter.gd")
 const ATLAS := preload("res://art/ui/action_icons.png")
-const EXPLORE := [
-	[&"duel", "Enter", &"HM_UI_DUEL", 24], [&"supplies", "I", &"HM_UI_SUPPLIES", 13],
-]
-const HINTS := [
-	[&"walk", "WASD", &"HM_UI_WALK", 15, false], [&"interact", "HM_UI_LMB", &"HM_UI_INTERACT", 14, false],
-	[&"cancel", "HM_UI_RMB", &"HM_UI_CANCEL", 16], [&"zoom", "HM_UI_WHEEL", &"HM_UI_ZOOM", 17, false],
-	[&"language", "F", &"HM_UI_LANGUAGE", 18], [&"save", "F5", &"HM_SAVE_SHORTCUT", 18],
-]
 const BATTLE := [
 	[&"attack", "HM_UI_LMB", &"HM_UI_ATTACK", 0], [&"power", "HM_UI_RMB", &"HM_UI_POWER", 1],
 	[&"aim", "Q", &"HM_UI_AIM", 6], [&"dash", "W", &"HM_UI_DASH", 7], [&"bandage", "E", &"HM_UI_BANDAGE", 8],
@@ -30,9 +22,8 @@ var _tiles: Dictionary[StringName, Button] = {}
 var _key_labels: Dictionary[StringName, Label] = {}
 var _icons: Dictionary[StringName, TextureRect] = {}
 var _textures: Dictionary[int, AtlasTexture] = {}
-var _explore: HBoxContainer
-var _hints: HBoxContainer
 var _battle: HBoxContainer
+var _controls: HBoxContainer
 var _info: HBoxContainer
 var _hero_name: Label
 var _foe_name: Label
@@ -65,18 +56,14 @@ func _ready() -> void:
 	var foe := _health_group(Color("#ad7160"))
 	_foe_name = foe.get_child(0)
 	_foe_health = foe.get_child(1)
-	_hints = _row(self, 5)
 	_battle_hint = _label(IVORY, 13)
 	add_child(_battle_hint)
-	var controls := _row(self, 5)
-	_explore = _row(controls, 5)
-	_battle = _row(controls, 5)
-	_build_tiles(_explore, EXPLORE)
-	_build_tiles(_hints, HINTS)
+	_controls = _row(self, 5)
+	_battle = _row(_controls, 5)
 	_build_tiles(_battle, BATTLE)
-	_build_tiles(controls, HELP)
+	_build_tiles(_controls, HELP)
 	_translate()
-	show_exploration(false)
+	show_exploration()
 
 
 func _notification(what: int) -> void:
@@ -90,6 +77,10 @@ func show_notice(message: String, seconds := 2.8) -> void:
 	_notice_timer.start(seconds)
 
 
+func has_notice() -> bool:
+	return _notice.visible
+
+
 func clear_notice() -> void:
 	_notice_timer.stop()
 	_notice.hide()
@@ -100,10 +91,8 @@ func toggle_help() -> void:
 	_update_help()
 
 
-func show_exploration(duel: bool, supplies := false) -> void:
+func show_exploration() -> void:
 	_set_mode(false)
-	_tiles[&"duel"].visible = duel
-	_tiles[&"supplies"].visible = supplies
 
 
 func show_battle(combat: Fight, tonics: int) -> void:
@@ -135,14 +124,13 @@ func _set_mode(battle: bool) -> void:
 	if _battle_mode != battle:
 		_help_open = false
 	_battle_mode = battle
-	_explore.visible = not battle
+	_controls.visible = battle
 	_battle.visible = battle
 	_info.visible = battle
 	_update_help()
 
 
 func _update_help() -> void:
-	_hints.visible = _help_open and not _battle_mode
 	_battle_hint.visible = _help_open and _battle_mode
 
 
@@ -187,7 +175,7 @@ func _build_tiles(row: HBoxContainer, definitions: Array) -> void:
 		tile.add_theme_stylebox_override("hover", _style(Color("#263732"), GOLD))
 		if id == &"help":
 			tile.pressed.connect(toggle_help)
-		elif definition.size() == 4 or definition[4]:
+		else:
 			tile.pressed.connect(command_requested.emit.bind(id))
 		row.add_child(tile)
 		var art := TextureRect.new()
@@ -228,7 +216,7 @@ func _build_tiles(row: HBoxContainer, definitions: Array) -> void:
 
 
 func _translate() -> void:
-	for definition: Array in EXPLORE + HINTS + BATTLE + HELP:
+	for definition: Array in BATTLE + HELP:
 		var id: StringName = definition[0]
 		_key_labels[id].text = tr(definition[1])
 		_tiles[id].tooltip_text = tr(definition[2])
