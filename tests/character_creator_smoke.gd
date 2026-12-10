@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Profile := preload("res://core/character_profile.gd")
+const TitleMenu := preload("res://scenes/ui/title_menu.gd")
 const Creator := preload("res://scenes/characters/creator/character_creator.gd")
 
 
@@ -15,6 +16,18 @@ func _run() -> void:
 		_fail("The game entry point could not be opened")
 		return
 	await scene_changed
+	var title := current_scene as TitleMenu
+	if title == null or title.get_node("Painting").texture == null:
+		_fail("The game did not open the illustrated title screen")
+		return
+	title.get_node("%Settings").pressed.emit()
+	if not title.get_node("%Options").visible or title.get_node("%Landing").visible:
+		_fail("The title screen did not show its settings")
+		return
+	title.get_node("%Back").pressed.emit()
+	title.get_node("%Play").pressed.emit()
+	await scene_changed
+	TranslationServer.set_locale("en")
 	var menu := current_scene as Creator
 	if menu == null:
 		_fail("The game did not open the character creator")

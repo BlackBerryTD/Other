@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/title_menu.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/ui/title_harbor.webp" id="2"]
+[ext_resource type="Theme" path="res://scenes/ui/title_theme.tres" id="3"]
+
+[sub_resource type="SystemFont" id="serif"]
+font_names = PackedStringArray("Georgia", "Cambria", "DejaVu Serif")
+
+[node name="TitleMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("3")
+script = ExtResource("1")
+
+[node name="Painting" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Scrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.018, 0.037, 0.034, 0.24)
+
+[node name="Left" type="MarginContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.08
+anchor_right = 0.08
+anchor_top = 0.50
+anchor_bottom = 0.50
+offset_top = -247.0
+offset_right = 430.0
+offset_bottom = 247.0
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="Left"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Landing" type="VBoxContainer" parent="Left/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Left/Center/Landing"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("serif")
+theme_override_font_sizes/font_size = 63
+theme_override_colors/font_color = Color(0.91, 0.81, 0.66, 1)
+text = "THE HOLLOW
+MERIDIAN"
+theme_override_constants/line_spacing = -14
+auto_translate_mode = 2
+
+[node name="Rule" type="ColorRect" parent="Left/Center/Landing"]
+custom_minimum_size = Vector2(76, 2)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.66, 0.53, 0.34, 1)
+
+[node name="Spacing" type="Control" parent="Left/Center/Landing"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Play" type="Button" parent="Left/Center/Landing"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(306, 55)
+size_flags_horizontal = 0
+alignment = 0
+text = "HM_MENU_PLAY"
+
+[node name="Settings" type="Button" parent="Left/Center/Landing"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(306, 55)
+size_flags_horizontal = 0
+alignment = 0
+text = "HM_MENU_SETTINGS"
+
+[node name="Quit" type="Button" parent="Left/Center/Landing"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(306, 55)
+size_flags_horizontal = 0
+alignment = 0
+text = "HM_MENU_QUIT"
+
+[node name="Options" type="VBoxContainer" parent="Left/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+custom_minimum_size = Vector2(430, 0)
+theme_override_constants/separation = 12
+
+[node name="SettingsTitle" type="Label" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "HM_MENU_SETTINGS"
+
+[node name="ResolutionLabel" type="Label" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HM_MENU_RESOLUTION"
+
+[node name="Resolution" type="OptionButton" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+
+[node name="Fullscreen" type="CheckButton" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HM_MENU_FULLSCREEN"
+
+[node name="VolumeLabel" type="Label" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HM_MENU_VOLUME"
+
+[node name="Volume" type="HSlider" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
+step = 1.0
+
+[node name="LanguageLabel" type="Label" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HM_MENU_LANGUAGE"
+
+[node name="Language" type="OptionButton" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+
+[node name="Back" type="Button" parent="Left/Center/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(175, 47)
+size_flags_horizontal = 0
+text = "HM_MENU_BACK"

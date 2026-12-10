@@ -197,3 +197,11 @@ HM_TIP_DUEL,Enter — challenge the Shade in the courtyard,Enter — вызва�
 HM_TIP_BASIN,Click herbs or caches to gather supplies · I — open inventory,ЛКМ по травам или тайнику — собрать припасы · I — открыть инвентарь
 HM_TIP_ARCHIVE,J — read the clue · LMB — activate a seal,J — прочитать подсказку · ЛКМ — активировать печать
 HM_TIP_HELP,WASD — move · LMB — interact · J — quests · I — inventory · F5 — save,WASD — ходьба · ЛКМ — взаимодействие · J — квесты · I — инвентарь · F5 — сохранение
+HM_MENU_PLAY,Start playing,Начать играть
+HM_MENU_SETTINGS,Settings,Настройки
+HM_MENU_QUIT,Exit game,Выйти из игры
+HM_MENU_RESOLUTION,Window resolution,Разрешение окна
+HM_MENU_FULLSCREEN,Fullscreen,Полноэкранный режим
+HM_MENU_VOLUME,Master volume,Общая громкость
+HM_MENU_LANGUAGE,Language,Язык
+HM_MENU_BACK,Back,Назад

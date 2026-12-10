@@ -1,6 +1,6 @@
-# The Hollow Meridian 0.0.25
+# The Hollow Meridian 0.0.26
 
-Сборка тёмного фэнтези-прототипа на Godot 4.7.2. Откройте `project.godot` и нажмите F5 для запуска игры. В конструкторе героя доступны пять рас и пять классов.
+Сборка тёмного фэнтези-прототипа на Godot 4.7.2. Откройте `project.godot` и нажмите F5 для запуска игры. Начальный экран открывает конструктор героя или настройки экрана, звука и языка. В конструкторе героя доступны пять рас и пять классов.
 
 Из Пепельной пристани можно выйти в Сумеречную низину. При первом выходе показывается временное интро, которое можно пропустить. Северная гряда, восточная дорога и южная тропа соединены с основным маршрутом. Ищите лекарственные травы и тайники. В полевом лагере две порции трав превращаются в тоник. Тоник восстанавливает до 6 ОЗ в бою.
 
@@ -41,3 +41,14 @@ godot --headless --path . --script res://tests/overworld_travel_smoke.gd
 godot --headless --path . --script res://tests/observatory_depths_smoke.gd
 XDG_DATA_HOME="$(mktemp -d)" godot --headless --path . --script res://tests/reconstructed_release_smoke.gd
 ```
+
+## Сборка для Windows
+
+С установленным шаблоном экспорта Windows x86-64 для Godot 4.7.2:
+
+```sh
+godot --headless --path . --editor --import
+godot --headless --path . --export-release "Windows Desktop" /полный/путь/The_Hollow_Meridian.exe
+```
+
+Пресет встраивает игровые ресурсы в EXE. Запускать игру на Windows можно двойным щелчком по этому файлу.

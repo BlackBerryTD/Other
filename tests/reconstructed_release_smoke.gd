@@ -118,7 +118,7 @@ func _run() -> void:
 	if saved.is_empty():
 		_fail("F5 did not produce a readable journey")
 		return
-	var menu_scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	var menu_scene := "res://scenes/characters/creator/character_creator.tscn"
 	change_scene_to_file(menu_scene)
 	await scene_changed
 	var menu := current_scene as Creator
