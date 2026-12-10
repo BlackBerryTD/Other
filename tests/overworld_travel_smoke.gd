@@ -99,14 +99,14 @@ func _run() -> void:
 	if not world.discovered_landmarks.has(&"HM_OBSERVATORY_ARMILLARY") or not world.zone.get_node("HUD/Discovery").visible:
 		_fail("The armillary inscription did not appear")
 		return
-	var title: Label = world.zone.get_node("HUD/Site/Title")
+	var discovery: Label = world.zone.get_node("HUD/Discovery")
 	TranslationServer.set_locale("en")
-	if not await _wait_until(func() -> bool: return title.text.begins_with("The Silent Observatory")):
-		_fail("The hall did not display its English title")
+	if not await _wait_until(func() -> bool: return discovery.text.contains(tr("HM_OBSERVATORY_ARMILLARY"))):
+		_fail("The discovery did not switch to English")
 		return
 	TranslationServer.set_locale("ru")
-	if not await _wait_until(func() -> bool: return title.text.begins_with("Обсерватория Безмолвных")):
-		_fail("The hall did not switch to its Russian title")
+	if not await _wait_until(func() -> bool: return discovery.text.contains(tr("HM_OBSERVATORY_ARMILLARY"))):
+		_fail("The discovery did not switch to Russian")
 		return
 
 	if not world.zone._walk_to(Vector3(-8.75, 0, 0)):

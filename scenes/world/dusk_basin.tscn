@@ -1,6 +1,6 @@
 [gd_scene load_steps=12 format=3]
 
-[ext_resource type="Script" path="res://scenes/world/exploration_zone.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/world/dusk_basin.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/world/dusk_basin_terrain.gd" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/characters/prototype_wanderer.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/camera/isometric_camera.gd" id="4"]
@@ -11,7 +11,7 @@
 [sub_resource type="NavigationMesh" id="nav"]
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 3
-cell_size = 0.15
+cell_size = 0.225
 cell_height = 0.1
 agent_radius = 0.45
 agent_height = 1.8
@@ -67,6 +67,8 @@ projection = 1
 size = 21.0
 script = ExtResource("4")
 follow_target = NodePath("../Wanderer")
+ground_bounds = Rect2(-80, -64, 160, 128)
+ground_margin = 11.0
 
 [node name="Destination" type="MeshInstance3D" parent="."]
 visible = false

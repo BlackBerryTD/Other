@@ -53,6 +53,36 @@ func adjacent(origin: Vector2i, destination: Vector2i) -> bool:
 	return _links.has(origin) and _links[origin].has(destination)
 
 
+func has_line_of_fire(start: Vector2i, end: Vector2i) -> bool:
+	var span := (end - start).abs()
+	var direction := (end - start).sign()
+	var horizontal := Vector2i(direction.x, 0)
+	var vertical := Vector2i(0, direction.y)
+	var cell := start
+	var crossed := Vector2i.ZERO
+	while cell != end:
+		var x := (2 * crossed.x + 1) * span.y
+		var y := (2 * crossed.y + 1) * span.x
+		if x == y:
+			var corner := cell + horizontal + vertical
+			if not (adjacent(cell, cell + horizontal) and adjacent(cell, cell + vertical)
+					and adjacent(cell + horizontal, corner) and adjacent(cell + vertical, corner)):
+				return false
+			cell = corner
+			crossed += Vector2i.ONE
+		elif x < y:
+			if not adjacent(cell, cell + horizontal):
+				return false
+			cell += horizontal
+			crossed.x += 1
+		else:
+			if not adjacent(cell, cell + vertical):
+				return false
+			cell += vertical
+			crossed.y += 1
+	return start != end
+
+
 func reachable(origin: Vector2i, occupied: Vector2i, limit: int) -> Dictionary:
 	var paths: Dictionary = {origin: []}
 	var queue: Array[Vector2i] = [origin]

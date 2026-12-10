@@ -251,9 +251,9 @@ offset_right = -1.0
 offset_bottom = -1.0
 mouse_filter = 2
 
-[node name="Stage" type="SubViewportContainer" parent="Margins/Page/Content/Preview"]
+[node name="Stage" type="TextureRect" parent="Margins/Page/Content/Preview"]
 unique_name_in_owner = true
-texture_filter = 1
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -262,11 +262,12 @@ offset_left = 4.0
 offset_top = 5.0
 offset_right = -4.0
 offset_bottom = -66.0
-stretch = true
-stretch_shrink = 2
+expand_mode = 1
+stretch_mode = 0
 
 [node name="View" type="SubViewport" parent="Margins/Page/Content/Preview/Stage"]
 own_world_3d = true
+msaa_3d = 2
 transparent_bg = true
 handle_input_locally = false
 size = Vector2i(306, 218)
@@ -354,3 +355,10 @@ custom_minimum_size = Vector2(240, 52)
 layout_mode = 2
 theme_type_variation = &"GoldButton"
 text = "HM_CREATOR_START"
+
+[node name="ContinueJourney" type="Button" parent="Margins/Page/Footer"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+text = "HM_CREATOR_CONTINUE"

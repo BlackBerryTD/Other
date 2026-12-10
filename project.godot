@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="The Hollow Meridian"
-config/version="0.0.15"
+config/version="0.0.24"
 run/main_scene="res://scenes/characters/creator/character_creator.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -12,7 +12,16 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/window_width_override=2560
+window/size/window_height_override=1440
 window/stretch/mode="canvas_items"
+
+[input]
+
+walk_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65)]}
+walk_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68)]}
+walk_forward={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87)]}
+walk_back={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83)]}
 
 [internationalization]
 
@@ -27,5 +36,12 @@ locale/translations=PackedStringArray("res://localization/prototype.en.translati
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=2
 
+
+[shader_globals]
+
+surface_detail={
+"type": "sampler2D",
+"value": "res://art/textures/surface_detail.webp"
+}

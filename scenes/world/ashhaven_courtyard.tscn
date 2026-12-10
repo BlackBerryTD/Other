@@ -1,5 +1,7 @@
 [gd_scene load_steps=53 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/action_bar.tscn" id="action_bar"]
+
 [ext_resource type="Script" path="res://scenes/world/ashhaven_courtyard.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/characters/prototype_wanderer.tscn" id="2_actor"]
 [ext_resource type="Script" path="res://scenes/camera/isometric_camera.gd" id="3_camera"]
@@ -429,56 +431,7 @@ mesh = SubResource("move_ring")
 [node name="HUD" type="CanvasLayer" parent="."]
 
 
-[node name="Site" type="VBoxContainer" parent="HUD"]
-offset_left = 25.0
-offset_top = 18.0
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="HUD/Site"]
-theme_override_colors/font_color = Color(0.97, 0.87, 0.71, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.05, 0.05, 0.95)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 27
-
-[node name="Status" type="Label" parent="HUD/Site"]
-theme_override_colors/font_color = Color(0.79, 0.84, 0.84, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 6
-
-[node name="Controls" type="Label" parent="HUD"]
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -43.0
-offset_right = -24.0
-offset_bottom = -13.0
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7
-
-[node name="Selection" type="Label" parent="HUD"]
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -281.0
-offset_top = 25.0
-offset_right = -25.0
-horizontal_alignment = 2
-theme_override_colors/font_color = Color(0.64, 0.92, 0.85, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7
-
-[node name="Combat" type="Label" parent="HUD"]
-visible = false
-offset_left = 25.0
-offset_top = 92.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.92, 0.89, 0.80, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.10, 0.95)
-theme_override_constants/outline_size = 7
+[node name="ActionBar" parent="HUD" instance=ExtResource("action_bar")]
 
 [node name="Causeway" type="StaticBody3D" parent="NavigationRegion" groups=["prototype_ground"]]
 position = Vector3(14.55, -0.225, 6.35)

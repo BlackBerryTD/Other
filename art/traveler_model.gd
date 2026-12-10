@@ -26,6 +26,7 @@ var _head: Node3D
 var _cloak: Node3D
 var _sheathed: Node3D
 var _weapon: Node3D
+var _release_anchor: Node3D
 
 
 func _ready() -> void:
@@ -73,6 +74,10 @@ func _ready() -> void:
 		_sheathed = _mount(parts[&"sheath"], _costume)
 	if parts.has(&"weapon"):
 		_weapon = _mount(parts[&"weapon"], _elbows[0 if character_role == &"Ranger" else 1])
+		if character_role == &"Wizard":
+			_release_anchor = _joint(_weapon, Vector3(width + 2.4, height - 3.0, -4.5) * meter)
+		elif character_role == &"Ranger":
+			_release_anchor = _joint(_weapon, Vector3(-width - 4.5, (waist + height - 13) * 0.5, -4.5) * meter)
 	_update_weapon_visibility()
 
 
@@ -106,6 +111,10 @@ func play_pose(pose: StringName) -> void:
 	_pose_age = 0.0
 
 
+func ranged_origin() -> Vector3:
+	return _release_anchor.global_position if _release_anchor != null else global_position + Vector3.UP * 1.06
+
+
 func _process(delta: float) -> void:
 	var pace := global_position.distance_to(_last_position) / maxf(delta, 0.0001)
 	_last_position = global_position
@@ -120,6 +129,8 @@ func _process(delta: float) -> void:
 	var relaxed := 1.0 - _stride
 	var breathing := sin(_time * 2.65) * relaxed
 	var strike := _pulse(&"attack", 0.49)
+	var bow := _pulse(&"bow_release", 0.46)
+	var casting := _pulse(&"staff_cast", 0.54)
 	var hit := _pulse(&"hit", 0.34)
 	var guard := _pulse(&"guard", 0.67)
 	var ready := 1.0 if _combat else 0.0
@@ -139,7 +150,9 @@ func _process(delta: float) -> void:
 	_shoulders[1].rotation.x -= strike * (1.51 if not guardian else 1.17)
 	_shoulders[1].rotation.z += strike * 0.75
 	_elbows[1].rotation.x -= strike * 0.54
-	_shoulders[0].rotation.x -= guard * 0.88
+	_shoulders[0].rotation.x -= bow * 1.05 + guard * 0.88
+	_shoulders[1].rotation.x -= bow * 0.45 + casting * 0.83
+	_elbows[1].rotation.x -= bow * 0.55 + casting * 0.27
 	_shoulders[1].rotation.x -= guard * 0.57
 	_torso.rotation = Vector3((0.28 if is_shade and not guardian else 0.025) + absf(swing) * 0.051 + strike * 0.16 - hit * 0.23,
 		swing * 0.075 + strike * 0.42 + hit * 0.28, breathing * 0.021 - strike * 0.13)

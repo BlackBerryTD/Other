@@ -1,7 +1,10 @@
 extends Node3D
 
 signal travel_requested(destination: StringName, arrival: StringName)
+signal checkpoint_requested
 
+const ActionBar := preload("res://scenes/ui/action_bar.gd")
+const FieldSupplies := preload("res://scenes/world/field_supplies.gd")
 const ObservatoryProgress := preload("res://scenes/world/observatory/observatory_progress.gd")
 const CharacterProfile := preload("res://core/character_profile.gd")
 const Passage := preload("res://scenes/world/world_passage.gd")
@@ -12,13 +15,18 @@ const MAX_SNAP_DISTANCE := 0.85
 @onready var wanderer: CharacterBody3D = $Wanderer
 @onready var destination: MeshInstance3D = $Destination
 
+@onready var action_bar: ActionBar = $HUD/ActionBar
+
 var travel_locked := false
+var field_supplies := FieldSupplies.new()
 var observatory_progress: ObservatoryProgress = ObservatoryProgress.new()
 var discovered_landmarks: Dictionary[StringName, bool] = {}
 var character_profile: CharacterProfile
 
 
 func _ready() -> void:
+	action_bar.command_requested.connect(_on_hud_command)
+	wanderer.connect(&"manual_walk_started", _on_manual_walk_started)
 	for passage in find_children("*", "Area3D", true, false):
 		if passage is Passage:
 			passage.crossed.connect(_on_passage_crossed)
@@ -40,10 +48,56 @@ func configure_character(profile: CharacterProfile) -> void:
 
 func lock_travel(locked: bool) -> void:
 	travel_locked = locked
+	action_bar.visible = not locked
+	wanderer.set(&"manual_walk_enabled", not locked)
 	set_process_unhandled_input(not locked)
 	if locked:
 		wanderer.call(&"stop")
 		destination.hide()
+
+
+func _input(event: InputEvent) -> void:
+	if travel_locked or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	match event.physical_keycode:
+		KEY_F1: action_bar.toggle_help()
+		KEY_F5: checkpoint_requested.emit()
+		_: return
+	get_viewport().set_input_as_handled()
+
+
+func _on_hud_command(command: StringName) -> void:
+	if travel_locked:
+		return
+	match command:
+		&"language": _switch_language()
+		&"save": checkpoint_requested.emit()
+
+
+func _switch_language() -> void:
+	TranslationServer.set_locale("en" if TranslationServer.get_locale().begins_with("ru") else "ru")
+
+
+func _on_manual_walk_started() -> void:
+	destination.hide()
+
+
+func checkpoint_position_is_safe(point: Vector3) -> bool:
+	if not _navigation_ready():
+		return false
+	var nearest := NavigationServer3D.map_get_closest_point(region.get_navigation_map(), point)
+	return nearest.distance_to(point) <= MAX_SNAP_DISTANCE
+
+
+func restore_position(point: Vector3) -> bool:
+	if not checkpoint_position_is_safe(point):
+		return false
+	var nearest := NavigationServer3D.map_get_closest_point(region.get_navigation_map(), point)
+	wanderer.global_position = nearest + Vector3.UP * 0.035
+	wanderer.velocity = Vector3.ZERO
+	wanderer.reset_physics_interpolation()
+	camera.call(&"reset_focus")
+	return true
 
 
 func _can_travel() -> bool:

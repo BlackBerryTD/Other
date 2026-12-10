@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/action_bar.gd" id="1"]
+
+[node name="ActionBar" type="VBoxContainer"]
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -272.0
+offset_top = -116.0
+offset_right = 272.0
+offset_bottom = -14.0
+alignment = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+script = ExtResource("1")

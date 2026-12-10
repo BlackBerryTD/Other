@@ -17,11 +17,12 @@ func _ready() -> void:
 		room_ready_key = &"HM_OBSERVATORY_GUARD_CLEAR"
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.physical_keycode == KEY_T:
-		if observatory_progress.guardian_defeated or not _in_arena():
-			return
-	super._unhandled_input(event)
+func _duel_available() -> bool:
+	return not observatory_progress.guardian_defeated
+
+
+func _can_start_duel() -> bool:
+	return super._can_start_duel() and _in_arena()
 
 
 func _physics_process(delta: float) -> void:

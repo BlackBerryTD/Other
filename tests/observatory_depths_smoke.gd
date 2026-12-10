@@ -48,7 +48,7 @@ func _run() -> void:
 	var sequence := [&"Moon", &"Star", &"Sun"]
 	for index in range(sequence.size()):
 		await _click_seal(sequence[index])
-		if not await _wait_until(func() -> bool: return _world.zone._entered == index + 1):
+		if not await _wait_until(func() -> bool: return _world.observatory_progress.archive_seals == index + 1):
 			_fail("The correct Archive seal could not be activated: %s" % sequence[index])
 			return
 	if not _world.observatory_progress.archive_open or not _world.zone._exit.unlocked:

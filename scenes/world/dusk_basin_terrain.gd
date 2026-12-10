@@ -17,15 +17,30 @@ const CAMP_TRACK := [
 	Vector3(5, 0, -9), Vector3(7.5, 0, -12.4), Vector3(10, 0, -15.0), Vector3(13.2, 0, -15.1),
 	Vector3(15, 0, -12.0), Vector3(16, 0, -7.0)
 ]
+const RIDGE_TRAIL := [
+	Vector3(-9, 0, -4.5), Vector3(-17, 0, -13), Vector3(-24, 0, -22), Vector3(-20, 0, -32),
+	Vector3(-9, 0, -37), Vector3(5, 0, -34), Vector3(14, 0, -25), Vector3(13.2, 0, -15.1)
+]
+const EAST_TRAIL := [
+	Vector3(14, 0, -4), Vector3(25.1, 0, -8), Vector3(36, 0, -12), Vector3(47, 0, -4),
+	Vector3(45, 0, 9), Vector3(33, 0, 15), Vector3(28, 0, 20), Vector3(17, 0, 23)
+]
+const SOUTH_TRAIL := [
+	Vector3(-16, 0, 4.4), Vector3(-22, 0, 15), Vector3(-29, 0, 24), Vector3(-20, 0, 32),
+	Vector3(-6, 0, 35), Vector3(8, 0, 32), Vector3(17, 0, 23), Vector3(18, 0, 12), Vector3(14, 0, 0)
+]
 const POOL := Vector2(12.5, 11.8)
-const LAND_ORIGIN := Vector2i(-38, -27)
-const LAND_CELLS := Vector2i(76, 55)
-const MASK_SCALE := 5
-const TRACKS := [MAIN_TRAIL, NORTH_TRAIL, MILL_TRACK, CAMP_TRACK]
-const TRACK_WIDTHS := [1.32, 0.92, 0.77, 0.68]
+const LAND_ORIGIN := Vector2i(-80, -64)
+const LAND_CELLS := Vector2i(160, 128)
+const MASK_SCALE := 8
+const PLAYABLE_RADIUS := Vector2(60, 46)
+const TRACKS := [MAIN_TRAIL, NORTH_TRAIL, MILL_TRACK, CAMP_TRACK, RIDGE_TRAIL, EAST_TRAIL, SOUTH_TRAIL]
+const TRACK_WIDTHS := [1.32, 0.92, 0.77, 0.68, 0.88, 1.03, 0.86]
 const RESERVE := [
 	Vector3(-2.2, 0, -6.1), Vector3(15.8, 0, -4.3), Vector3(23, 0, -3.2),
-	Vector3(-12.8, 0, 10.1), Vector3(12, 0, -17.9)
+	Vector3(-12.8, 0, 10.1), Vector3(12, 0, -17.9),
+	Vector3(-22, 0, -22), Vector3(9, 0, 31), Vector3(34, 0, 14),
+	Vector3(-8, 0, -37.5), Vector3(46, 0, -1), Vector3(-22, 0, 29), Vector3(19.2, 0, 19.6)
 ]
 const Masonry := preload("res://art/basin_masonry.gd")
 const Trees := preload("res://art/woodland_models.gd")
@@ -50,19 +65,15 @@ func _ready() -> void:
 	_noise.frequency = 0.089
 	_build_land()
 
-	var water := PlaneMesh.new()
-	water.size = Vector2(320, 320)
-	var tide := ShaderMaterial.new()
-	tide.shader = TideShader
-	tide.set_shader_parameter(&"deep_water", Color("#20363a"))
-	tide.set_shader_parameter(&"crest", Color("#59706d"))
-	tide.set_shader_parameter(&"land_profile", _land_profile)
-	tide.set_shader_parameter(&"use_land_profile", true)
-	tide.set_shader_parameter(&"coast_foam", 0.44)
-	Shape.mesh(self, water, tide, Vector3(0, -0.66, 0))
 	var pool := PlaneMesh.new()
 	pool.size = Vector2(11.0, 9.5)
-	var pool_material := tide.duplicate() as ShaderMaterial
+	var pool_material := ShaderMaterial.new()
+	pool_material.shader = TideShader
+	pool_material.set_shader_parameter(&"land_profile", _land_profile)
+	pool_material.set_shader_parameter(&"use_land_profile", true)
+	pool_material.set_shader_parameter(&"map_origin", Vector2(LAND_ORIGIN))
+	pool_material.set_shader_parameter(&"profile_size", Vector2(LAND_CELLS + Vector2i.ONE))
+	pool_material.set_shader_parameter(&"coast_foam", 0.44)
 	pool_material.set_shader_parameter(&"deep_water", Color("#234746"))
 	pool_material.set_shader_parameter(&"crest", Color("#6a8571"))
 	pool_material.set_shader_parameter(&"water_level", -0.18)
@@ -140,6 +151,8 @@ func _build_land() -> void:
 	visible_land.generate_normals()
 	_land_profile = ImageTexture.create_from_image(profile)
 	var earth := Shape.ground(Color("#233b34"), Color("#667256"), _road_mask())
+	earth.set_shader_parameter(&"map_origin", Vector2(LAND_ORIGIN))
+	earth.set_shader_parameter(&"map_size", Vector2(LAND_CELLS))
 	Shape.mesh(self, visible_land.commit(), earth, Vector3.ZERO)
 	var floor_surface := ConcavePolygonShape3D.new()
 	floor_surface.set_faces(walkable)
@@ -154,24 +167,27 @@ func _build_land() -> void:
 
 
 func _land_face(surface: SurfaceTool, walkable: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3) -> void:
-	if maxf(a.y, maxf(b.y, c.y)) < -0.73:
-		return
 	for point: Vector3 in [a, b, c]:
 		surface.add_vertex(point)
-	if minf(a.y, minf(b.y, c.y)) >= -0.27:
+	if minf(a.y, minf(b.y, c.y)) >= -0.27 and _inside(a) and _inside(b) and _inside(c):
 		walkable.append_array(PackedVector3Array([a, b, c]))
+
+
+func _inside(point: Vector3) -> bool:
+	return (Vector2(point.x, point.z) / PLAYABLE_RADIUS).length_squared() <= 1.0
 
 
 func height_at(x: float, z: float) -> float:
 	var point := Vector2(x, z)
 	var noise := _noise.get_noise_2d(x, z)
-	var coast := 1.0 - pow(absf(x / 36.0), 6.0) - pow(absf(z / 25.0), 4.0) + noise * 0.15
-	var dry_land := smoothstep(-0.02, 0.24, coast)
-	var away := minf(_track_distance(point), _landmark_distance(point))
-	var rise := smoothstep(1.4, 6.8, away)
-	var hills := (noise * 1.52 + 0.70 + sin(z * 0.23 + x * 0.13) * 0.42) * rise
-	var tarn := 1.0 - smoothstep(0.65, 1.0, ((point - POOL) / Vector2(4.5, 3.8)).length() + noise * 0.18)
-	return lerpf(-1.16, hills - 1.42 * tarn, dry_land)
+	var off_trail := minf(_track_distance(point), _landmark_distance(point))
+	var rise := smoothstep(0.7, 5.5, off_trail)
+	var hills := 0.74 + noise * 1.95 + sin(z * 0.21 + x * 0.14) * 0.40
+	var terrace := 2.9 * exp(-pow((z + 32.0) / 12.0, 2.0)) * smoothstep(12.0, 30.0, absf(x - 7.0))
+	terrace += 2.5 * exp(-pow((x - 45.0) / 14.0, 2.0)) * smoothstep(3.0, 19.0, z)
+	var ridge := smoothstep(0.82, 1.32, (point / PLAYABLE_RADIUS).length()) * (5.9 + noise * 2.8)
+	var tarn := 1.0 - smoothstep(0.64, 1.0, ((point - POOL) / Vector2(4.9, 4.2)).length() + noise * 0.12)
+	return terrace * 0.23 + ridge * 0.45 + (hills + terrace * 0.77 + ridge * 0.55) * rise - 1.37 * tarn
 
 
 func _track_distance(point: Vector2) -> float:
@@ -226,9 +242,11 @@ func _populate() -> void:
 	var stones: Array[Transform3D] = []
 	var herbs: Array[Transform3D] = []
 	var used_trees: Array[Vector2] = []
-	for sample in range(1500):
-		var point := Vector2(_rng.randf_range(-35.5, 35.5), _rng.randf_range(-24.6, 24.6))
-		var tall := sample < 460
+	for sample in range(4700):
+		var point := Vector2(_rng.randf_range(-74.0, 74.0), _rng.randf_range(-59.0, 59.0))
+		if (point / PLAYABLE_RADIUS).length_squared() > 1.36 * 1.36:
+			continue
+		var tall := sample < 1350
 		var road := _track_distance(point)
 		var landmark := _landmark_distance(point)
 		if road < (2.05 if tall else 1.12) or landmark < (2.95 if tall else 1.58):
@@ -252,7 +270,7 @@ func _populate() -> void:
 				aspen_groups[variant % aspen_groups.size()].append(tree)
 			else:
 				fir_groups[variant % fir_groups.size()].append(tree)
-			if height > -0.10:
+			if height > -0.10 and (point / PLAYABLE_RADIUS).length_squared() < 0.98 * 0.98:
 				var body := StaticBody3D.new()
 				body.position = ground
 				body.collision_mask = 0
@@ -326,6 +344,17 @@ func _tree_clear(used: Array[Vector2], point: Vector2) -> bool:
 
 
 func _batch(mesh: Mesh, material: Material, transforms: Array) -> void:
+	var chunks := {}
+	for placement: Transform3D in transforms:
+		var cell := Vector2i((Vector2(placement.origin.x, placement.origin.z) / 24.0).floor())
+		if not chunks.has(cell):
+			chunks[cell] = []
+		chunks[cell].append(placement)
+	for chunk: Array in chunks.values():
+		_batch_chunk(mesh, material, chunk)
+
+
+func _batch_chunk(mesh: Mesh, material: Material, transforms: Array) -> void:
 	var group := MultiMesh.new()
 	group.transform_format = MultiMesh.TRANSFORM_3D
 	group.use_colors = material == _foliage

@@ -1,5 +1,7 @@
 shader_type spatial;
 
+global uniform sampler2D surface_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+
 uniform vec4 tone : source_color = vec4(0.35, 0.32, 0.29, 1.0);
 uniform vec2 courses = vec2(1.0, 0.48);
 uniform float grout : hint_range(0.0, 0.1) = 0.032;
@@ -65,6 +67,8 @@ void fragment() {
 	float growth = smoothstep(0.57, 0.85, low * 0.79 + chips * 0.21) * moss;
 	float damp = smoothstep(0.31, 0.70, noise_at(p * 0.47 + 7.0) + chips * 0.16) * dampness;
 	vec3 rock = tone.rgb * (0.68 + 0.33 * low + 0.16 * chips + 0.20 * grain);
+	float pores = texture(surface_detail, p * 0.65).r;
+	rock *= mix(0.79, 1.23, pores);
 	rock = mix(rock, tone.rgb * vec3(0.74, 0.93, 0.48), growth);
 	rock *= mix(1.0, 0.73, damp);
 	float face = smoothstep(0.03, 0.64, level);
@@ -72,7 +76,7 @@ void fragment() {
 	ROUGHNESS = mix(0.93, 0.20, damp * mix(1.0, face, paving));
 	SPECULAR = 0.44;
 	// Follow the local surface gradient so joints catch grazing lantern light.
-	float height = (level * paving * 0.034 + noise_at(p * 12.0) * 0.010);
+	float height = (level * paving * 0.034 + noise_at(p * 12.0) * 0.010 + pores * 0.0025);
 	vec3 du = dFdx(VERTEX);
 	vec3 dv = dFdy(VERTEX);
 	vec3 u_axis = cross(dv, NORMAL);

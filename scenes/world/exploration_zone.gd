@@ -5,10 +5,6 @@ const DISCOVERY_RADIUS := 3.2
 @export var ready_key: StringName
 @export var observations: Dictionary[StringName, StringName] = {}
 
-@onready var _title: Label = $HUD/Site/Title
-@onready var _status: Label = $HUD/Site/Status
-@onready var _progress: Label = $HUD/Site/Progress
-@onready var _controls: Label = $HUD/Controls
 @onready var _note: Label = $HUD/Discovery
 @onready var _note_timer: Timer = $DiscoveryTimer
 var _landmarks: Dictionary[StringName, Label3D] = {}
@@ -25,6 +21,7 @@ func _ready() -> void:
 	wanderer.connect(&"arrived", _on_arrived)
 	_note_timer.timeout.connect(func() -> void: _note.hide())
 	_refresh_text()
+	action_bar.show_notice(tr(title_key), 1.8)
 
 
 func _notification(what: int) -> void:
@@ -39,15 +36,38 @@ func _unhandled_input(event: InputEvent) -> void:
 				_pending_pick = true
 				_screen_point = event.position
 			MOUSE_BUTTON_RIGHT:
-				_pending_pick = false
-				wanderer.call(&"stop")
-				_on_arrived()
+				_cancel_walk()
 			MOUSE_BUTTON_WHEEL_UP:
 				camera.call(&"zoom_by", -1.5)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				camera.call(&"zoom_by", 1.5)
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F:
-		TranslationServer.set_locale("en" if TranslationServer.get_locale().begins_with("ru") else "ru")
+		_switch_language()
+
+
+func _on_hud_command(command: StringName) -> void:
+	super._on_hud_command(command)
+	if not travel_locked and command == &"cancel":
+		_cancel_walk()
+
+
+func _cancel_walk() -> void:
+	_pending_pick = false
+	wanderer.call(&"stop")
+	_on_arrived()
+
+
+func _on_manual_walk_started() -> void:
+	_pending_pick = false
+	super._on_manual_walk_started()
+
+
+func _has_field_inventory() -> bool:
+	return false
+
+
+func _message_text(key: StringName) -> String:
+	return tr(key)
 
 
 func _physics_process(_delta: float) -> void:
@@ -83,8 +103,11 @@ func _on_arrived() -> void:
 
 
 func _set_message(key: StringName) -> void:
+	var changed := _message != key
 	_message = key
 	_refresh_text()
+	if changed and key != ready_key and key != &"HM_MOVING":
+		action_bar.show_notice(_message_text(key))
 
 
 func _check_discovery() -> void:
@@ -101,17 +124,9 @@ func _check_discovery() -> void:
 
 
 func _refresh_text() -> void:
-	_title.text = tr(title_key)
-	_status.text = tr(_message)
-	var found := 0
+	action_bar.show_exploration(false, _has_field_inventory())
 	for key: StringName in _landmarks:
-		var known := discovered_landmarks.has(key)
-		_landmarks[key].visible = known
+		_landmarks[key].visible = discovered_landmarks.has(key)
 		_landmarks[key].text = tr(key)
-		if known:
-			found += 1
-	_progress.visible = not _landmarks.is_empty()
-	_progress.text = tr(&"HM_ZONE_DISCOVERIES") % [found, _landmarks.size()]
-	_controls.text = tr(&"HM_EXPLORATION_CONTROLS")
 	if not _last_discovery.is_empty():
 		_note.text = (tr(&"HM_LANDMARK_DISCOVERED") % tr(_last_discovery)) + "\n" + tr(observations[_last_discovery])

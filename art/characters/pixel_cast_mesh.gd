@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Cloth := preload("res://art/characters/woven_cloth.gdshader")
 const Data := preload("res://art/characters/pixel_cast_data.gd")
 const VariantData := {
 	&"Human": preload("res://art/characters/creator/human.gd"),
@@ -35,6 +36,8 @@ static func model(name: StringName, race: StringName = &"") -> Dictionary:
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 0.86
+	var cloth := ShaderMaterial.new()
+	cloth.shader = Cloth
 	var parts := {}
 	for part: StringName in record.parts:
 		var encoded: Array = record.parts[part]
@@ -43,7 +46,7 @@ static func model(name: StringName, race: StringName = &"") -> Dictionary:
 		match part:
 			&"weapon", &"sheath": rounding = 0.56
 			&"cape": rounding = 0.84
-		parts[part] = _surface(voxels, palette, material, rounding)
+		parts[part] = _surface(voxels, palette, cloth if part == &"cape" else material, rounding)
 	_models[key] = parts
 	return parts
 
@@ -112,10 +115,27 @@ static func _surface(voxels: Dictionary[Vector3i, int], palette: Array[Color], m
 	for face in quads:
 		var facing: Vector3 = face[1]
 		builder.set_color(face[2])
-		for index: int in TRIANGLES:
-			var vertex: Vector3i = face[0][index]
-			builder.set_normal(facing.lerp(normal_sums[vertex].normalized(), 0.66 * rounding).normalized())
-			builder.add_vertex(positions[vertex] * UNIT)
+		var corners: Array[Vector3] = []
+		var normals: Array[Vector3] = []
+		for vertex: Vector3i in face[0]:
+			corners.append(positions[vertex])
+			normals.append(facing.lerp(normal_sums[vertex].normalized(), 0.66 * rounding).normalized())
+		var center := (corners[0] + corners[1] + corners[2] + corners[3]) * 0.25
+		var center_normal := (normals[0] + normals[1] + normals[2] + normals[3]).normalized()
+		for index in range(4):
+			var next := (index + 1) % 4
+			var previous := (index + 3) % 4
+			var points := [
+				corners[index], corners[index].lerp(corners[next], 0.5),
+				center, corners[previous].lerp(corners[index], 0.5),
+			]
+			var directions := [
+				normals[index], (normals[index] + normals[next]).normalized(),
+				center_normal, (normals[previous] + normals[index]).normalized(),
+			]
+			for triangle_index: int in TRIANGLES:
+				builder.set_normal(directions[triangle_index])
+				builder.add_vertex(points[triangle_index] * UNIT)
 	builder.index()
 	return builder.commit()
 

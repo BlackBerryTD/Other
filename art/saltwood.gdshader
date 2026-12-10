@@ -1,5 +1,7 @@
 shader_type spatial;
 
+global uniform sampler2D surface_detail : filter_linear_mipmap_anisotropic, repeat_enable;
+
 uniform vec4 timber : source_color = vec4(0.35, 0.245, 0.174, 1.0);
 uniform float spacing = 0.22;
 varying vec3 local_position;
@@ -36,6 +38,7 @@ void fragment() {
 	float groove = smoothstep(0.008, 0.028, min(fract(shifted), 1.0 - fract(shifted)));
 	float plank = 0.79 + hash(vec2(floor(shifted), 7.7)) * 0.34;
 	ALBEDO = timber.rgb * plank * (0.82 + wear * 0.22 + grain * 0.08 + fiber * 0.06);
+	ALBEDO *= mix(0.78, 1.21, texture(surface_detail, point * vec2(0.62, 0.37)).g);
 	ALBEDO *= mix(0.43, 1.0, groove);
 	ROUGHNESS = 0.91 - wear * 0.17;
 }

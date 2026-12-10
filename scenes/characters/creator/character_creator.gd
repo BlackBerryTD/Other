@@ -3,6 +3,8 @@ extends Control
 const Profile := preload("res://core/character_profile.gd")
 const TravelerModel := preload("res://art/traveler_model.gd")
 const Dice := preload("res://core/rules/dice_rules.gd")
+const JourneySave := preload("res://core/journey_save.gd")
+const World := preload("res://scenes/world/overworld.gd")
 const Overworld := preload("res://scenes/world/overworld.tscn")
 
 @onready var _race_grid: GridContainer = %Races
@@ -12,12 +14,15 @@ const Overworld := preload("res://scenes/world/overworld.tscn")
 @onready var _attributes: Label = %Attributes
 @onready var _language: Button = %Language
 @onready var _start: Button = %Start
-@onready var _stage: SubViewportContainer = %Stage
+@onready var _continue: Button = %ContinueJourney
+@onready var _stage: TextureRect = %Stage
+@onready var _portrait: SubViewport = %Stage/View
 @onready var _turntable: Node3D = %Turntable
 
 var _race: StringName = &"Human"
 var _role: StringName = &"Fighter"
 var _model: TravelerModel
+var _checkpoint: Dictionary
 
 
 func _ready() -> void:
@@ -25,10 +30,22 @@ func _ready() -> void:
 	_add_choices(_class_grid, Profile.CLASSES, _role, false)
 	_language.pressed.connect(_switch_language)
 	_start.pressed.connect(_start_journey)
+	_checkpoint = JourneySave.read(World.ROUTES.keys())
+	_continue.visible = not _checkpoint.is_empty()
+	_continue.pressed.connect(_continue_journey)
 	%RotateLeft.pressed.connect(_turntable.rotate_y.bind(-PI / 6.0))
 	%RotateRight.pressed.connect(_turntable.rotate_y.bind(PI / 6.0))
 	_stage.gui_input.connect(_rotate_model)
+	_stage.texture = _portrait.get_texture()
+	_stage.resized.connect(_resize_portrait)
+	get_viewport().size_changed.connect(_resize_portrait)
+	_resize_portrait.call_deferred()
 	_update_preview()
+
+
+func _resize_portrait() -> void:
+	var scale_factor := get_window().get_stretch_transform().get_scale()
+	_portrait.size = Vector2i((_stage.size * scale_factor).round()).max(Vector2i(2, 2))
 
 
 func _notification(what: int) -> void:
@@ -108,11 +125,23 @@ func _start_journey() -> void:
 	_enter_world.call_deferred()
 
 
-func _enter_world() -> void:
+func _continue_journey() -> void:
+	if _continue.disabled:
+		return
+	_continue.disabled = true
+	_enter_world.call_deferred(_checkpoint)
+
+
+func _enter_world(saved: Dictionary = {}) -> void:
 	var world := Overworld.instantiate()
-	world.character_profile = Profile.new(_race, _role)
+	if saved.is_empty():
+		world.character_profile = Profile.new(_race, _role)
+	else:
+		world.character_profile = Profile.new(StringName(saved.race), StringName(saved.role))
+		world.checkpoint = saved
 	var result := get_tree().change_scene_to_node(world)
 	if result != OK:
 		world.free()
 		_start.disabled = false
+		_continue.disabled = false
 		push_error("Could not start the journey: " + error_string(result))

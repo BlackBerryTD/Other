@@ -2,6 +2,10 @@ extends Node
 
 signal changed
 signal finished(won: bool)
+signal strike_resolved(by_hero: bool, hit: bool, damage: int)
+
+enum Strike { NORMAL, POWER, AIMED, HINDERING }
+const Projectile := preload("res://art/combat_projectile.gd")
 
 const Board := preload("res://scenes/combat/combat_board.gd")
 const Grid := preload("res://scenes/world/tactical_grid.gd")
@@ -34,6 +38,11 @@ var hero_initiative := 0
 var enemy_initiative := 0
 var hero_cell := Board.INVALID
 var enemy_cell := Board.INVALID
+
+var hero_attack_range := 1
+var hero_attack_key := &"HM_ATTACK_MELEE"
+var _enemy_slowed := false
+var _bandage_used := false
 
 var _hero: CharacterBody3D
 var _hero_armor := 12
@@ -78,6 +87,10 @@ func begin(hero: CharacterBody3D, space: PhysicsDirectSpaceState3D, map: RID, pr
 	_hero_armor = stats.get("armor", 12)
 	_hero_ability = stats.get("ability", 16)
 	_hero_die = stats.get("die", 8)
+	hero_attack_range = stats.get("range", 1)
+	hero_attack_key = stats.get("attack", &"HM_ATTACK_MELEE")
+	_enemy_slowed = false
+	_bandage_used = false
 	hero_hp = hero_max_hp
 	enemy_hp = enemy_max_hp
 	round_number = 1
@@ -119,12 +132,46 @@ func move_to(cell: Vector2i) -> void:
 	changed.emit()
 
 
-func attack() -> bool:
-	if not can_command() or not action_available or not _board.adjacent(hero_cell, enemy_cell):
+func attack(style: Strike = Strike.NORMAL) -> bool:
+	if not can_attack():
 		return false
 	action_available = false
-	_strike(true)
+	_strike(true, style)
 	return true
+
+
+func step(direction: Vector2i) -> bool:
+	var target := hero_cell + direction
+	if not can_command() or not _paths.has(target) or not _board.adjacent(hero_cell, target):
+		return false
+	move_to(target)
+	return true
+
+
+func dash() -> void:
+	if not can_command() or not action_available:
+		return
+	action_available = false
+	movement_left += 3
+	_refresh_paths()
+	changed.emit()
+
+
+func can_bandage() -> bool:
+	return not _bandage_used and hero_hp < hero_max_hp
+
+
+func bandage() -> void:
+	if not can_command() or not action_available or not can_bandage():
+		return
+	_bandage_used = true
+	heal(4)
+
+
+func heal(amount: int) -> void:
+	hero_hp = mini(hero_max_hp, hero_hp + amount)
+	action_available = false
+	changed.emit()
 
 
 func guard() -> void:
@@ -151,7 +198,8 @@ func reachable_cells() -> Array:
 
 
 func can_attack() -> bool:
-	return can_command() and action_available and _board.adjacent(hero_cell, enemy_cell)
+	var offset := (enemy_cell - hero_cell).abs()
+	return can_command() and action_available and offset.x + offset.y <= hero_attack_range and _board.has_line_of_fire(hero_cell, enemy_cell)
 
 
 func log_text() -> String:
@@ -191,8 +239,12 @@ func _next_turn() -> void:
 func _enemy_turn() -> void:
 	# Leave the opponent's turn on screen long enough to read even at melee range.
 	await get_tree().create_timer(0.35).timeout
+	if not active:
+		return
+	var steps := 3 if _enemy_slowed else MOVE_LIMIT
+	_enemy_slowed = false
 	if not _board.adjacent(enemy_cell, hero_cell):
-		var path := _board.approach(enemy_cell, hero_cell).slice(0, MOVE_LIMIT)
+		var path := _board.approach(enemy_cell, hero_cell).slice(0, steps)
 		if not path.is_empty():
 			enemy_cell = path[-1]
 			await _animate_path(_enemy, path)
@@ -234,19 +286,43 @@ func _refresh_paths() -> void:
 	_paths.erase(hero_cell)
 
 
-func _strike(by_hero: bool) -> void:
+func _strike(by_hero: bool, style: Strike = Strike.NORMAL) -> void:
 	var attacker: Node3D = _hero if by_hero else _enemy
 	var defender: Node3D = _enemy if by_hero else _hero
 	_face_opponents()
-	attacker.get_node("Visuals").play_pose(&"attack")
-	var disadvantage := not by_hero and _guarding
-	var raw := Dice.d20(_rng, Dice.Mode.DISADVANTAGE if disadvantage else Dice.Mode.NORMAL)
+	var model := attacker.get_node("Visuals")
+	var mode := Dice.Mode.NORMAL
+	if style == Strike.AIMED:
+		mode = Dice.Mode.ADVANTAGE
+	elif not by_hero and _guarding:
+		mode = Dice.Mode.DISADVANTAGE
+	var raw := Dice.d20(_rng, mode)
 	var bonus := Dice.modifier(_hero_ability) + Dice.proficiency(1) if by_hero else enemy_attack_bonus
 	var armor := enemy_armor if by_hero else _hero_armor
-	if Dice.attack_hits(raw, bonus, armor):
+	if style == Strike.POWER:
+		bonus -= 2
+	var hit := Dice.attack_hits(raw, bonus, armor)
+	if by_hero and hero_attack_range > 1:
+		busy = true
+		changed.emit()
+		var arcane := hero_attack_key == &"HM_ATTACK_ARCANE_BOLT"
+		model.play_pose(&"staff_cast" if arcane else &"bow_release")
+		await get_tree().create_timer(0.18 if arcane else 0.14).timeout
+		var projectile := Projectile.new()
+		add_child(projectile)
+		await projectile.launch(arcane, style, model.ranged_origin(), defender.global_position, hit)
+		busy = false
+	else:
+		model.play_pose(&"attack")
+	var damage := 0
+	if hit:
 		defender.get_node("Visuals").play_pose(&"hit")
 		var critical := raw == 20
-		var damage := Dice.roll_damage(_rng, 1, _hero_die if by_hero else 6, Dice.modifier(_hero_ability) if by_hero else 1, critical)
+		damage = Dice.roll_damage(_rng, 1, _hero_die if by_hero else 6, Dice.modifier(_hero_ability) if by_hero else 1, critical)
+		if style == Strike.POWER:
+			damage += 2
+		if style == Strike.HINDERING:
+			_enemy_slowed = true
 		if by_hero:
 			enemy_hp = maxi(0, enemy_hp - damage)
 		else:
@@ -259,6 +335,7 @@ func _strike(by_hero: bool) -> void:
 		var miss_key := &"HM_BATTLE_HERO_MISS" if by_hero else &"HM_BATTLE_ENEMY_MISS"
 		_record(miss_key, [raw, bonus, armor])
 
+	strike_resolved.emit(by_hero, hit, damage)
 	if enemy_hp == 0 or hero_hp == 0:
 		_finish(enemy_hp == 0)
 	else:

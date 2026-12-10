@@ -32,7 +32,7 @@ func _run() -> void:
 			break
 		await physics_frame
 	var start := InputEventKey.new()
-	start.physical_keycode = KEY_T
+	start.physical_keycode = KEY_ENTER
 	start.pressed = true
 	world.call(&"_unhandled_input", start)
 

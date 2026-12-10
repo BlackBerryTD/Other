@@ -68,8 +68,8 @@ static func sphere(parent: Node3D, point: Vector3, size: Vector3, finish: Materi
 	var model := SphereMesh.new()
 	model.radius = 0.5
 	model.height = 1.0
-	model.radial_segments = 12
-	model.rings = 8
+	model.radial_segments = 20
+	model.rings = 12
 	var part := mesh(parent, model, finish, point)
 	part.scale = size
 	return part
@@ -86,8 +86,8 @@ static func ring(parent: Node3D, point: Vector3, radius: float, thickness: float
 	var model := TorusMesh.new()
 	model.outer_radius = radius
 	model.inner_radius = radius - thickness
-	model.rings = 24
-	model.ring_segments = 7
+	model.rings = 36
+	model.ring_segments = 10
 	var part := mesh(parent, model, finish, point)
 	part.rotation = tilt
 	return part

@@ -17,7 +17,7 @@ HM_BATTLE_RESOURCES,Steps left %d   ·   Action %s,Осталось шагов %
 HM_BATTLE_AVAILABLE,available,доступно
 HM_BATTLE_SPENT,spent,потрачено
 HM_BATTLE_CONTROLS,LMB Move / Attack   ·   R Guard   ·   Space End turn   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти / Атаковать   ·   R Защита   ·   Пробел Завершить ход   ·   Колесо Масштаб   ·   F English
-HM_BATTLE_ATTACK_BLOCKED,Move next to the opponent and use an available action.,Подойдите к противнику вплотную и используйте свободное действие.
+HM_BATTLE_ATTACK_BLOCKED,"Check range, line of sight and available actions.","Проверьте дальность, линию атаки и доступность действия."
 HM_BATTLE_MOVE_BLOCKED,Choose a highlighted green cell.,Выберите подсвеченную зелёную клетку.
 HM_BATTLE_GUARDED,You guard. The next enemy attack has disadvantage.,Вы встали в защиту. Следующая атака противника проходит с помехой.
 HM_BATTLE_HERO_HIT,Hero hit · %d + %d vs AC %d · %d damage,Герой попал · %d + %d против КБ %d · %d урона
@@ -25,8 +25,8 @@ HM_BATTLE_ENEMY_HIT,%s hit · %d + %d vs AC %d · %d damage,%s · попадан
 HM_BATTLE_HERO_MISS,Hero missed · %d + %d vs AC %d,Герой промахнулся · %d + %d против КБ %d
 HM_BATTLE_ENEMY_MISS,%s missed · %d + %d vs AC %d,%s · промах · %d + %d против КБ %d
 HM_BATTLE_CRITICAL,Critical hit · double damage dice,Критическое попадание · двойные кости урона
-HM_BATTLE_WON,The Shade disperses. Press T for a rematch.,Тень рассеялась. Нажмите T для нового поединка.
-HM_BATTLE_LOST,You recover at your starting point. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.
+HM_BATTLE_WON,The Shade disperses. Press Enter for a rematch.,Тень рассеялась. Нажмите Enter для нового поединка.
+HM_BATTLE_LOST,You recover at your starting point. Press Enter to try again.,Вы пришли в себя на месте начала боя. Нажмите Enter для новой попытки.
 HM_BASIN,The Dusk Basin,Сумеречная низина
 HM_BASIN_READY,Follow the eastern trails to the Silent Observatory.,Идите по восточным тропам к Обсерватории Безмолвных.
 HM_EXPLORATION_CONTROLS,LMB Walk   ·   RMB Cancel   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти   ·   ПКМ Отмена   ·   Колесо Масштаб   ·   F English
@@ -45,7 +45,7 @@ HM_BASIN_RUINS_NOTE,The old watch kept the basin road in sight from here.,Отс
 HM_OBSERVATORY,The Silent Observatory,Обсерватория Безмолвных
 HM_OBSERVATORY_VESTIBULE,The Silent Observatory · Entry Hall,Обсерватория Безмолвных · Входной зал
 HM_RETURN_TO_BASIN,Dusk Basin,Сумеречная низина
-HM_OBSERVATORY_APPROACH_NOTE,"The gate bears the watch's spiral. Its wear suggests the patrols ended here.","На арке та же спираль, что на Путевом камне. Судя по истёртым ступеням, здесь заканчивался путь дозора."
+HM_OBSERVATORY_APPROACH_NOTE,The gate bears the watch's spiral. Its wear suggests the patrols ended here.,"На арке та же спираль, что на Путевом камне. Судя по истёртым ступеням, здесь заканчивался путь дозора."
 HM_OBSERVATORY_READY,Approach the brass rings to read the inscription.,Подойдите к латунным кольцам и прочтите надпись.
 HM_OBSERVATORY_ARMILLARY,The Brass Armillary,Латунная армиллярная сфера
 HM_OBSERVATORY_ARMILLARY_NOTE,"The outer ring tracks the stars. The inner ring has no constellations, only a map of lights beneath the Basin.","Внешнее кольцо отмечает звёзды. На внутреннем нет созвездий, только карта огней под Низиной."
@@ -70,7 +70,7 @@ HM_OBSERVATORY_GUARD_READY,Step into the hall to face the Bronze Guardian.,"Во
 HM_OBSERVATORY_GUARD_CLEAR,The Bronze Guardian is down. The Reliquary is open.,Бронзовый страж повержен. Реликварий открыт.
 HM_OBSERVATORY_GUARD_LOCKED,Defeat the Bronze Guardian to open the Reliquary.,"Одолейте Бронзового стража, чтобы открыть Реликварий."
 HM_OBSERVATORY_GUARD_WON,The Bronze Guardian falls. The Reliquary is open.,Бронзовый страж повержен. Реликварий открыт.
-HM_OBSERVATORY_GUARD_LOST,You recover at the start of the battle. Press T to try again.,Вы пришли в себя на месте начала боя. Нажмите T для новой попытки.
+HM_OBSERVATORY_GUARD_LOST,You recover at the start of the battle. Press Enter to try again.,Вы пришли в себя на месте начала боя. Нажмите Enter для новой попытки.
 HM_GUARD_CONTROLS,LMB Walk   ·   RMB Cancel   ·   T Retry   ·   Wheel Zoom   ·   F Русский,ЛКМ Идти   ·   ПКМ Отмена   ·   T Повторить бой   ·   Колесо Масштаб   ·   F English
 HM_OBSERVATORY_SANCTUM,Meridian Reliquary,Реликварий Меридиана
 HM_OBSERVATORY_SANCTUM_READY,Approach the lens to learn what the watch saw.,"Подойдите к линзе и узнайте, что видел дозор."
@@ -101,3 +101,51 @@ HM_CREATOR_ROTATE_LEFT,Rotate left,Повернуть влево
 HM_CREATOR_ROTATE_RIGHT,Rotate right,Повернуть вправо
 HM_CREATOR_DESTINATION,Starting location · Ashhaven,Стартовая локация · Пепельная пристань
 HM_CREATOR_START,Begin the journey  →,Начать путешествие  →
+HM_UI_WALK,Move,Ходьба
+HM_UI_LMB,LMB,ЛКМ
+HM_UI_RMB,RMB,ПКМ
+HM_UI_WHEEL,Scroll,Колесо
+HM_UI_SPACE,Space,Пробел
+HM_UI_INTERACT,Walk / interact,Идти / взаимодействовать
+HM_UI_CANCEL,Cancel / end target selection,Отменить действие
+HM_UI_ZOOM,Camera zoom,Приблизить камеру
+HM_UI_LANGUAGE,Language,Язык
+HM_UI_DUEL,Duel,Поединок
+HM_UI_SUPPLIES,Field supplies,Припасы
+HM_UI_ATTACK,Attack,Атака
+HM_UI_POWER,Power attack,Мощная атака
+HM_UI_AIM,Aimed attack,Прицельная атака
+HM_UI_DASH,Dash,Рывок
+HM_UI_BANDAGE,Bandage,Перевязка
+HM_UI_GUARD,Guard,Защита
+HM_UI_HINDER,Hindering attack,Сдерживающая атака
+HM_UI_TONIC,Use tonic,Выпить тоник
+HM_UI_TONIC_COUNT,Tonic ×%d,Тоник ×%d
+HM_UI_END,End turn,Завершить ход
+HM_UI_TURN,Move %d · Action %d,Шаги %d · Действие %d
+HM_UI_ENEMY_TURN,Enemy turn,Ход противника
+HM_UI_HELP,WASD to move · Left click to interact · Right click to cancel · Scroll to zoom,WASD — ходьба · ЛКМ — взаимодействие · ПКМ — отмена · колесо — масштаб
+HM_UI_BATTLE_HINT,LMB to attack or move · RMB for power attack · QWERT for skills · Space to end turn,ЛКМ — атака или ходьба · ПКМ — мощная атака · QWERT — навыки · пробел — конец хода
+HM_UI_HIT,Hit · %d damage,Попадание · %d урона
+HM_UI_MISS,Miss,Промах
+HM_ATTACK_MELEE,Melee strike,Удар в ближнем бою
+HM_ATTACK_BOW,Bow shot,Выстрел из лука
+HM_ATTACK_ARCANE_BOLT,Arcane bolt,Магический заряд
+HM_FIELD_HERBS,Medicinal herbs,Лечебные травы
+HM_FIELD_CACHE,Supply cache,Тайник с припасами
+HM_FIELD_CAMP,Field camp,Полевой лагерь
+HM_FIELD_GATHERED,Medicinal herbs gathered.,Лечебные травы собраны.
+HM_FIELD_SALVAGED,A tonic was found.,Найден тоник.
+HM_FIELD_BREWED,Tonic brewed.,Тоник сварен.
+HM_FIELD_NEED_HERBS,You need two herbs to brew a tonic.,Для тоника нужны две порции трав.
+HM_FIELD_INVENTORY,Herbs ×%d · Tonics ×%d,Травы ×%d · Тоники ×%d
+HM_FIELD_NORTH_SIGN,North · High Ridge,Север · Высокая гряда
+HM_FIELD_EAST_SIGN,East · Old Road,Восток · Старая дорога
+HM_FIELD_SOUTH_SIGN,South · Tarn Trail,Юг · Тропа к заводи
+HM_CREATOR_CONTINUE,Continue journey,Продолжить путь
+HM_SAVE_SHORTCUT,Save journey,Сохранить путь
+HM_SAVE_DONE,Journey saved.,Путь сохранён.
+HM_SAVE_FAILED,Could not write the save.,Не удалось записать сохранение.
+HM_SAVE_UNAVAILABLE,Save on accessible ground outside combat.,Сохраняйтесь на доступной земле вне боя.
+HM_SAVE_LOADED,Journey restored.,Путь восстановлен.
+HM_SAVE_FALLBACK,Resumed at the area entrance.,Путь продолжен от входа в локацию.
